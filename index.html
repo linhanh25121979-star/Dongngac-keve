@@ -32,7 +32,7 @@
         var(--bg-image) center / cover fixed no-repeat,
         var(--paper);
       min-height: 100vh;
-      padding: 64px 14px 88px;
+      padding: max(68px, env(safe-area-inset-top) + 48px) 14px max(88px, env(safe-area-inset-bottom) + 64px);
       font-size: 16.5px;
       line-height: 1.85;
       position: relative;
@@ -53,21 +53,46 @@
       mask-image: linear-gradient(180deg, #000 0%, #000 65%, transparent 100%);
     }
 
+    /* Hoa văn đủ 4 góc bám sát mép màn hình */
     .web-corner {
       position: fixed;
-      width: clamp(82px, 13vw, 144px);
-      height: clamp(82px, 13vw, 144px);
+      width: clamp(88px, 14vw, 154px);
+      height: clamp(88px, 14vw, 154px);
       pointer-events: none;
       z-index: 30;
-      opacity: 0.92;
+      opacity: 0.96;
     }
-    .web-corner svg { width: 100%; height: 100%; display: block; }
-    .web-corner.top-left { top: 6px; left: 6px; transform: scaleY(-1); }
-    .web-corner.top-right { top: 6px; right: 6px; transform: scale(-1, -1); }
-    .web-corner.bottom-left { bottom: 6px; left: 6px; }
-    .web-corner.bottom-right { bottom: 6px; right: 6px; transform: scaleX(-1); }
+    .web-corner svg {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+    .web-corner.bottom-left {
+      bottom: 0;
+      left: 0;
+      transform: none;
+      transform-origin: center;
+    }
+    .web-corner.bottom-right {
+      bottom: 0;
+      right: 0;
+      transform: scaleX(-1);
+      transform-origin: center;
+    }
+    .web-corner.top-left {
+      top: 0;
+      left: 0;
+      transform: scaleY(-1);
+      transform-origin: center;
+    }
+    .web-corner.top-right {
+      top: 0;
+      right: 0;
+      transform: scale(-1, -1);
+      transform-origin: center;
+    }
 
-    /* Màn che to ở đầu */
+    /* Màn che to phủ kín toàn màn hình ở đầu */
     .qr-gate-curtain {
       position: fixed;
       inset: 0;
@@ -89,6 +114,8 @@
     .qr-gate-wings {
       position: absolute;
       inset: 0;
+      width: 100%;
+      height: 100%;
       display: flex;
       pointer-events: none;
     }
@@ -265,8 +292,12 @@
       border-radius: 12px;
       border: 1.5px solid var(--border);
       overflow: hidden;
-      min-height: 360px;
+      min-height: 290px;
+      max-height: 360px;
       background: #efe1c6;
+    }
+    .card-stage-wrap.revealed {
+      max-height: none;
     }
     .card-secret-content {
       padding: 8px 16px 18px;
@@ -303,10 +334,35 @@
       pointer-events: none;
       opacity: 0;
       transition: opacity 0.7s ease;
+      display: flex;
+      justify-content: space-between;
+      align-items: stretch;
     }
     .card-stage-wrap.unlocked .card-drape-curtain { opacity: 1; }
     .card-stage-wrap.unlocked.revealed .card-drape-curtain { opacity: 0; }
-    .card-drape-curtain svg { width: 100%; height: 100%; display: block; object-fit: cover; }
+
+    .drape-side {
+      width: clamp(44px, 16vw, 118px);
+      height: 100%;
+      background: repeating-linear-gradient(90deg, #65140f 0px, #9e241d 10px, #53100c 20px);
+      box-shadow: inset 0 0 18px rgba(0, 0, 0, 0.45);
+      position: relative;
+      flex-shrink: 0;
+    }
+    .drape-side.left { border-radius: 0 0 48px 0; }
+    .drape-side.right { border-radius: 0 0 0 48px; }
+    .drape-side::after {
+      content: "";
+      position: absolute;
+      top: 52%;
+      width: 16px;
+      height: 7px;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #c9962c, #f7df94, #8a5f11);
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.35);
+    }
+    .drape-side.left::after { right: -3px; transform: rotate(-16deg); }
+    .drape-side.right::after { left: -3px; transform: rotate(16deg); }
 
     .curtain-card-center {
       position: relative;
@@ -398,7 +454,7 @@
   <div class="web-corner bottom-left" aria-hidden="true"></div>
   <div class="web-corner bottom-right" aria-hidden="true"></div>
 
-  <!-- Màn che to ở đầu -->
+  <!-- Màn che to phủ kín toàn màn hình ở đầu -->
   <div class="qr-gate-curtain" id="qrCurtain" role="dialog" aria-modal="true" aria-labelledby="gateTitle">
     <div class="qr-gate-wings" aria-hidden="true">
       <div class="qr-gate-wing left"></div>
@@ -439,54 +495,26 @@
 
   <script>
     const CORNER_SVG = `
-      <svg viewBox="0 0 200 200" fill="none">
-        <g stroke="#8c6239" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" opacity="0.88">
-          <path d="M24 172 C14 162, 14 146, 26 142 C36 139, 43 147, 39 155 C36 161, 29 160, 29 154" />
-          <path d="M26 142 C14 128, 16 104, 34 98 C49 93, 60 105, 55 118 C51 128, 39 127, 38 117 C37 110, 44 107, 48 111" />
-          <path d="M34 98 C20 84, 20 62, 34 54 C46 47, 56 56, 52 67 C49 75, 39 74, 38 66 C38 61, 43 59, 46 62" />
-          <path d="M34 54 C24 44, 24 30, 33 23 C40 18, 46 23, 44 30 C42 35, 36 34, 36 29" />
-          <path d="M33 23 C30 16, 26 12, 22 10" />
-          <circle cx="21" cy="10" r="2.6" fill="#8c6239" stroke="none" />
-          <path d="M24 172 C34 182, 50 182, 54 170 C57 160, 49 153, 41 157 C35 160, 36 167, 42 167" />
-          <path d="M54 170 C68 182, 92 180, 98 162 C103 147, 91 136, 78 141 C68 145, 69 157, 79 158 C86 159, 89 152, 85 148" />
-          <path d="M98 162 C112 176, 134 176, 142 162 C149 150, 140 140, 129 144 C121 147, 122 157, 130 158 C135 158, 137 153, 134 150" />
-          <path d="M142 162 C152 172, 166 172, 173 163 C178 156, 173 150, 166 152 C161 154, 162 160, 167 160" />
-          <path d="M173 163 C180 166, 184 170, 186 174" />
-          <circle cx="186" cy="175" r="2.6" fill="#8c6239" stroke="none" />
+      <svg viewBox="0 0 200 200" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <g stroke="#8c6239" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" opacity="0.92">
+          <path d="M0 200 L0 156 C0 132, 14 114, 34 106 C49 100, 60 112, 55 125 C51 135, 39 134, 38 124" />
+          <path d="M0 156 C0 102, 10 66, 34 54 C46 47, 56 56, 52 67 C49 75, 39 74, 38 66" />
+          <path d="M34 54 C24 44, 24 30, 33 23 C40 18, 46 23, 44 30" />
+          <circle cx="21" cy="14" r="3" fill="#8c6239" stroke="none" />
+          <path d="M0 200 L44 200 C68 200, 86 186, 94 166 C100 151, 88 140, 75 145 C65 149, 66 161, 76 162" />
+          <path d="M44 200 C98 200, 134 190, 146 166 C153 154, 144 144, 133 148 C125 151, 126 161, 134 162" />
+          <path d="M146 166 C156 176, 170 176, 177 167" />
+          <circle cx="186" cy="179" r="3" fill="#8c6239" stroke="none" />
         </g>
-        <g transform="translate(68, 130) rotate(45) scale(0.62)">
-          <path d="M-4 6 C-34 -4, -56 -22, -62 -46 C-40 -46, -18 -30, -4 6 Z" fill="#f3cfd0" stroke="#9c2e38" stroke-width="1.6" />
-          <path d="M4 6 C34 -4, 56 -22, 62 -46 C40 -46, 18 -30, 4 6 Z" fill="#f3cfd0" stroke="#9c2e38" stroke-width="1.6" />
-          <path d="M0 4 C-16 -20, -16 -52, 0 -76 C16 -52, 16 -20, 0 4 Z" fill="#fdf4f4" stroke="#9c2e38" stroke-width="1.6" />
-          <path d="M0 10 C-15 2, -16 -16, 0 -27 C16 -16, 15 2, 0 10 Z" fill="#e59b84" stroke="#8f241e" stroke-width="1.6" />
+        <g transform="translate(56, 144) rotate(45) scale(0.64)">
+          <path d="M-4 6 C-34 -4, -56 -22, -62 -46 C-40 -46, -18 -30, -4 6 Z" fill="#f3cfd0" stroke="#9c2e38" stroke-width="1.8" />
+          <path d="M4 6 C34 -4, 56 -22, 62 -46 C40 -46, 18 -30, 4 6 Z" fill="#f3cfd0" stroke="#9c2e38" stroke-width="1.8" />
+          <path d="M0 4 C-16 -20, -16 -52, 0 -76 C16 -52, 16 -20, 0 4 Z" fill="#fdf4f4" stroke="#9c2e38" stroke-width="1.8" />
+          <path d="M0 10 C-15 2, -16 -16, 0 -27 C16 -16, 15 2, 0 10 Z" fill="#e59b84" stroke="#8f241e" stroke-width="1.8" />
         </g>
       </svg>
     `;
     document.querySelectorAll(".web-corner").forEach(el => { el.innerHTML = CORNER_SVG; });
-
-    const DRAPE_SVG = `
-      <svg viewBox="0 0 800 360" preserveAspectRatio="none">
-        <defs>
-          <linearGradient id="drapeRed" x1="0" y1="0" x2="1" y2="0">
-            <stop offset="0%" stop-color="#681410" />
-            <stop offset="35%" stop-color="#b5261e" />
-            <stop offset="70%" stop-color="#8d1b15" />
-            <stop offset="100%" stop-color="#4e0e0b" />
-          </linearGradient>
-          <linearGradient id="goldTie" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0%" stop-color="#f7df94" />
-            <stop offset="55%" stop-color="#c9962c" />
-            <stop offset="100%" stop-color="#8a5f11" />
-          </linearGradient>
-        </defs>
-        <path d="M0 0 L385 0 C315 118, 225 186, 150 222 L175 360 L0 360 Z" fill="url(#drapeRed)" opacity="0.96" />
-        <path d="M800 0 L415 0 C485 118, 575 186, 650 222 L625 360 L800 360 Z" fill="url(#drapeRed)" opacity="0.96" />
-        <path d="M92 0 C120 120, 102 230, 82 360" stroke="#3f0b08" stroke-width="9" fill="none" opacity="0.45" />
-        <path d="M708 0 C680 120, 698 230, 718 360" stroke="#3f0b08" stroke-width="9" fill="none" opacity="0.45" />
-        <path d="M126 196 Q158 214 185 204 L180 232 Q152 242 122 222 Z" fill="url(#goldTie)" />
-        <path d="M674 196 Q642 214 615 204 L620 232 Q648 242 678 222 Z" fill="url(#goldTie)" />
-      </svg>
-    `;
 
     (function ensureBgImage() {
       const candidates = ["bg-dinh-ve.jpg", "bg-dinh-ve.jpg.jpg", "bg-dinh-ve.png", "bg-dinh-ve.webp"];
@@ -969,7 +997,10 @@
             <div class="fun-fact"><strong>${t.funFactLabel}</strong> ${d.funFact}</div>
           </div>
 
-          <div class="card-drape-curtain" aria-hidden="true">${DRAPE_SVG}</div>
+          <div class="card-drape-curtain" aria-hidden="true">
+            <div class="drape-side left"></div>
+            <div class="drape-side right"></div>
+          </div>
 
           <div class="card-closed-curtain">
             <div class="curtain-card-center">
