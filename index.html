@@ -53,11 +53,10 @@
       mask-image: linear-gradient(180deg, #000 0%, #000 65%, transparent 100%);
     }
 
-    /* Hoa văn đủ 4 góc bám sát mép màn hình */
     .web-corner {
       position: fixed;
-      width: clamp(88px, 14vw, 154px);
-      height: clamp(88px, 14vw, 154px);
+      width: clamp(76px, 12.5vw, 136px);
+      height: clamp(76px, 12.5vw, 136px);
       pointer-events: none;
       z-index: 30;
       opacity: 0.96;
@@ -67,30 +66,10 @@
       height: 100%;
       display: block;
     }
-    .web-corner.bottom-left {
-      bottom: 0;
-      left: 0;
-      transform: none;
-      transform-origin: center;
-    }
-    .web-corner.bottom-right {
-      bottom: 0;
-      right: 0;
-      transform: scaleX(-1);
-      transform-origin: center;
-    }
-    .web-corner.top-left {
-      top: 0;
-      left: 0;
-      transform: scaleY(-1);
-      transform-origin: center;
-    }
-    .web-corner.top-right {
-      top: 0;
-      right: 0;
-      transform: scale(-1, -1);
-      transform-origin: center;
-    }
+    .web-corner.bottom-left { bottom: 0; left: 0; transform: none; }
+    .web-corner.bottom-right { bottom: 0; right: 0; transform: scaleX(-1); }
+    .web-corner.top-left { top: 0; left: 0; transform: scaleY(-1); }
+    .web-corner.top-right { top: 0; right: 0; transform: scale(-1, -1); }
 
     /* Màn che to phủ kín toàn màn hình ở đầu */
     .qr-gate-curtain {
@@ -181,6 +160,14 @@
       filter: blur(6px);
       pointer-events: none;
       user-select: none;
+    }
+
+    @keyframes textFadeIn {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .fade-text {
+      animation: textFadeIn 0.65s cubic-bezier(0.22, 1, 0.36, 1) both;
     }
 
     .serif { font-family: 'Cormorant Garamond', Georgia, serif; }
@@ -332,37 +319,37 @@
       inset: 0;
       z-index: 5;
       pointer-events: none;
-      opacity: 0;
-      transition: opacity 0.7s ease;
+      opacity: 1;
+      transition: opacity 0.65s ease, transform 0.85s cubic-bezier(0.22, 1, 0.36, 1);
       display: flex;
       justify-content: space-between;
       align-items: stretch;
+      overflow: hidden;
     }
-    .card-stage-wrap.unlocked .card-drape-curtain { opacity: 1; }
-    .card-stage-wrap.unlocked.revealed .card-drape-curtain { opacity: 0; }
-
-    .drape-side {
-      width: clamp(44px, 16vw, 118px);
+    .card-stage-wrap.is-opening .card-drape-curtain {
+      transform: scaleX(1.32) translateY(-10%);
+      opacity: 0;
+    }
+    .card-stage-wrap.revealed .card-drape-curtain {
+      opacity: 0;
+      transform: translateY(-28%);
+    }
+    .drape-svg-wrap {
+      width: 100%;
       height: 100%;
-      background: repeating-linear-gradient(90deg, #65140f 0px, #9e241d 10px, #53100c 20px);
-      box-shadow: inset 0 0 18px rgba(0, 0, 0, 0.45);
-      position: relative;
+      display: flex;
+      justify-content: space-between;
+    }
+    .drape-panel {
+      width: 52%;
+      height: 100%;
       flex-shrink: 0;
+      transition: transform 0.9s cubic-bezier(0.22, 1, 0.36, 1);
     }
-    .drape-side.left { border-radius: 0 0 48px 0; }
-    .drape-side.right { border-radius: 0 0 0 48px; }
-    .drape-side::after {
-      content: "";
-      position: absolute;
-      top: 52%;
-      width: 16px;
-      height: 7px;
-      border-radius: 999px;
-      background: linear-gradient(90deg, #c9962c, #f7df94, #8a5f11);
-      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.35);
-    }
-    .drape-side.left::after { right: -3px; transform: rotate(-16deg); }
-    .drape-side.right::after { left: -3px; transform: rotate(16deg); }
+    .drape-panel.left { transform-origin: top left; }
+    .drape-panel.right { transform-origin: top right; transform: scaleX(-1); }
+    .card-stage-wrap.is-opening .drape-panel.left { transform: translateX(-48%) rotate(-6deg); }
+    .card-stage-wrap.is-opening .drape-panel.right { transform: scaleX(-1) translateX(-48%) rotate(-6deg); }
 
     .curtain-card-center {
       position: relative;
@@ -465,7 +452,7 @@
         <button class="lang-btn active" id="gateBtnVi" onclick="setLang('vi')">VI</button>
         <button class="lang-btn" id="gateBtnEn" onclick="setLang('en')">EN</button>
       </div>
-      <span class="seal" id="gateSeal">Màn Che • Kẻ Vẽ</span>
+      <span class="seal fade-text" id="gateSeal">Màn Che • Kẻ Vẽ</span>
       <h2 class="qr-gate-title" id="gateTitle">Chưa Quét Mã QR</h2>
       <p id="gateDesc">Thư viện 8 thẻ văn hóa Đông Ngạc đang khép màn. Hãy dùng camera điện thoại quét một trong 8 mã QR (?card=1..8) để vén màn.</p>
       <div class="qr-gate-quote" id="gateQuote">"Hãy đi tìm thêm những điều mới từ những tấm card còn lại nào!"</div>
@@ -478,7 +465,7 @@
   <div class="container">
     <div class="vintage-frame">
       <div class="top-bar">
-        <span class="seal" id="brandSeal">Kẻ Vẽ • Đông Ngạc</span>
+        <span class="seal fade-text" id="brandSeal">Kẻ Vẽ • Đông Ngạc</span>
         <div class="top-right-group">
           <div class="progress-box" id="progressSummary">Đã mở 0/8 thẻ</div>
           <div class="lang-switch" role="group" aria-label="Language switch">
@@ -496,17 +483,17 @@
   <script>
     const CORNER_SVG = `
       <svg viewBox="0 0 200 200" fill="none" xmlns="http://www.w3.org/2000/svg">
-        <g stroke="#8c6239" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" opacity="0.92">
-          <path d="M0 200 L0 156 C0 132, 14 114, 34 106 C49 100, 60 112, 55 125 C51 135, 39 134, 38 124" />
-          <path d="M0 156 C0 102, 10 66, 34 54 C46 47, 56 56, 52 67 C49 75, 39 74, 38 66" />
-          <path d="M34 54 C24 44, 24 30, 33 23 C40 18, 46 23, 44 30" />
-          <circle cx="21" cy="14" r="3" fill="#8c6239" stroke="none" />
-          <path d="M0 200 L44 200 C68 200, 86 186, 94 166 C100 151, 88 140, 75 145 C65 149, 66 161, 76 162" />
-          <path d="M44 200 C98 200, 134 190, 146 166 C153 154, 144 144, 133 148 C125 151, 126 161, 134 162" />
-          <path d="M146 166 C156 176, 170 176, 177 167" />
-          <circle cx="186" cy="179" r="3" fill="#8c6239" stroke="none" />
+        <g stroke="#8c6239" stroke-width="2.7" stroke-linecap="round" stroke-linejoin="round" opacity="0.94">
+          <path d="M0 200 L0 148 C0 120, 14 102, 34 94 C49 88, 60 100, 55 114 C51 124, 39 123, 38 113" />
+          <path d="M0 148 C0 92, 10 56, 34 44 C46 37, 56 46, 52 57 C49 65, 39 64, 38 56" />
+          <path d="M34 44 C24 34, 24 20, 33 13 C40 8, 46 13, 44 20" />
+          <circle cx="21" cy="8" r="3" fill="#8c6239" stroke="none" />
+          <path d="M0 200 L52 200 C80 200, 98 186, 106 166 C112 151, 100 140, 86 145 C76 149, 77 161, 87 162" />
+          <path d="M52 200 C108 200, 144 190, 156 166 C163 154, 154 144, 143 148 C135 151, 136 161, 144 162" />
+          <path d="M156 166 C166 176, 180 176, 187 167" />
+          <circle cx="192" cy="179" r="3" fill="#8c6239" stroke="none" />
         </g>
-        <g transform="translate(56, 144) rotate(45) scale(0.64)">
+        <g transform="translate(52, 148) rotate(45) scale(0.68)">
           <path d="M-4 6 C-34 -4, -56 -22, -62 -46 C-40 -46, -18 -30, -4 6 Z" fill="#f3cfd0" stroke="#9c2e38" stroke-width="1.8" />
           <path d="M4 6 C34 -4, 56 -22, 62 -46 C40 -46, 18 -30, 4 6 Z" fill="#f3cfd0" stroke="#9c2e38" stroke-width="1.8" />
           <path d="M0 4 C-16 -20, -16 -52, 0 -76 C16 -52, 16 -20, 0 4 Z" fill="#fdf4f4" stroke="#9c2e38" stroke-width="1.8" />
@@ -884,8 +871,16 @@
     }
 
     function revealCardContent(cardNum) {
-      revealedCards.add(cardNum);
-      render();
+      const stage = document.getElementById("cardStage-" + cardNum);
+      if (stage) {
+        stage.classList.add("is-opening");
+        const overlay = stage.querySelector(".card-reveal-overlay");
+        if (overlay) overlay.style.opacity = "0";
+      }
+      setTimeout(() => {
+        revealedCards.add(cardNum);
+        render();
+      }, 620);
     }
 
     function isCardUnlocked(cardNum) { return openedCards.includes(cardNum); }
@@ -945,12 +940,12 @@
         return `<button class="btn-vintage ${isOpen ? "" : "secondary"}" onclick="goToPage(${c.page})">${isOpen ? t.cardOpenBtn(c.cardNum) : t.cardLockedBtn(c.cardNum)}</button>`;
       }).join("");
       return `
-        <span class="seal">${t.page1Seal}</span>
-        <h1 class="serif">${t.page1Title}</h1>
+        <span class="seal fade-text">${t.page1Seal}</span>
+        <h1 class="serif fade-text">${t.page1Title}</h1>
         <p>${t.page1P1}</p>
         <p>${t.page1P2}</p>
-        <div class="detail-box">
-          <h3 class="serif" style="font-size:23px;">${t.statusHeading}</h3>
+        <div class="detail-box fade-text">
+          <h3 class="serif fade-text" style="font-size:23px;">${t.statusHeading}</h3>
           <p style="margin-top:6px;">${t.statusDesc}</p>
           <div style="display:flex; flex-wrap:wrap; gap:8px; margin-top:12px;">${statusButtons}</div>
         </div>
@@ -970,8 +965,8 @@
       if (!isUnlocked || !isRevealed) wrapClasses.push("is-blurred");
 
       return `
-        <span class="seal reveal-title ${isUnlocked ? "shown" : ""}">${t.pageLabel(cardObj.page)} • ${isUnlocked ? d.badge : t.hiddenBadge}</span>
-        <h2 class="serif reveal-title ${isUnlocked ? "shown" : ""}">${isUnlocked ? d.name : t.hiddenTitle}</h2>
+        <span class="seal fade-text reveal-title ${isUnlocked ? "shown" : ""}">${t.pageLabel(cardObj.page)} • ${isUnlocked ? d.badge : t.hiddenBadge}</span>
+        <h2 class="serif fade-text reveal-title ${isUnlocked ? "shown" : ""}">${isUnlocked ? d.name : t.hiddenTitle}</h2>
 
         <div class="${wrapClasses.join(" ")}" id="cardStage-${cardObj.cardNum}">
           <div class="card-secret-content">
@@ -979,7 +974,7 @@
               <div class="card-3d-inner">
                 <div class="card-face card-front">
                   <div class="card-sub">${d.frontTag}</div>
-                  <div><div class="card-title serif">${d.name}</div><p style="color:#efe0c2;font-size:14px;">${d.frontDesc}</p></div>
+                  <div><div class="card-title serif fade-text">${d.name}</div><p style="color:#efe0c2;font-size:14px;">${d.frontDesc}</p></div>
                   <div style="font-size:12.5px;color:#e2c285;">${t.frontLabel}</div>
                 </div>
                 <div class="card-face card-back">
@@ -990,21 +985,51 @@
               </div>
             </div>
             <div class="flip-hint">${t.flipHint}</div>
-            <div class="detail-box">
-              <h3 class="serif" style="font-size:23px;">${t.detailHeading}</h3>
+            <div class="detail-box fade-text">
+              <h3 class="serif fade-text" style="font-size:23px;">${t.detailHeading}</h3>
               ${paragraphs}
             </div>
-            <div class="fun-fact"><strong>${t.funFactLabel}</strong> ${d.funFact}</div>
+            <div class="fun-fact fade-text"><strong>${t.funFactLabel}</strong> ${d.funFact}</div>
           </div>
 
           <div class="card-drape-curtain" aria-hidden="true">
-            <div class="drape-side left"></div>
-            <div class="drape-side right"></div>
+            <div class="drape-svg-wrap">
+              <svg class="drape-panel left" viewBox="0 0 320 420" preserveAspectRatio="none">
+                <defs>
+                  <linearGradient id="velvetGrad" x1="0" y1="0" x2="1" y2="0">
+                    <stop offset="0%" stop-color="#5c110d" />
+                    <stop offset="22%" stop-color="#b8241c" />
+                    <stop offset="48%" stop-color="#751611" />
+                    <stop offset="76%" stop-color="#c92a21" />
+                    <stop offset="100%" stop-color="#4e0d0a" />
+                  </linearGradient>
+                  <linearGradient id="goldTie" x1="0" y1="0" x2="1" y2="1">
+                    <stop offset="0%" stop-color="#f7df94" />
+                    <stop offset="50%" stop-color="#c9962c" />
+                    <stop offset="100%" stop-color="#7d530e" />
+                  </linearGradient>
+                </defs>
+                <path d="M0 0 H320 C275 110, 215 185, 145 225 C175 290, 192 355, 200 420 H0 Z" fill="url(#velvetGrad)" />
+                <path d="M65 0 C58 130, 50 270, 48 420" stroke="#3a0806" stroke-width="6" fill="none" opacity="0.45" />
+                <path d="M135 0 C122 125, 114 265, 116 420" stroke="#3a0806" stroke-width="7" fill="none" opacity="0.45" />
+                <path d="M215 0 C185 105, 155 185, 165 420" stroke="#ff7a6e" stroke-width="3" fill="none" opacity="0.22" />
+                <path d="M110 212 Q155 228 196 244" stroke="url(#goldTie)" stroke-width="14" stroke-linecap="round" fill="none" />
+                <ellipse cx="152" cy="228" rx="14" ry="8" transform="rotate(18 152 228)" fill="url(#goldTie)" />
+              </svg>
+              <svg class="drape-panel right" viewBox="0 0 320 420" preserveAspectRatio="none">
+                <path d="M0 0 H320 C275 110, 215 185, 145 225 C175 290, 192 355, 200 420 H0 Z" fill="url(#velvetGrad)" />
+                <path d="M65 0 C58 130, 50 270, 48 420" stroke="#3a0806" stroke-width="6" fill="none" opacity="0.45" />
+                <path d="M135 0 C122 125, 114 265, 116 420" stroke="#3a0806" stroke-width="7" fill="none" opacity="0.45" />
+                <path d="M215 0 C185 105, 155 185, 165 420" stroke="#ff7a6e" stroke-width="3" fill="none" opacity="0.22" />
+                <path d="M110 212 Q155 228 196 244" stroke="url(#goldTie)" stroke-width="14" stroke-linecap="round" fill="none" />
+                <ellipse cx="152" cy="228" rx="14" ry="8" transform="rotate(18 152 228)" fill="url(#goldTie)" />
+              </svg>
+            </div>
           </div>
 
           <div class="card-closed-curtain">
             <div class="curtain-card-center">
-              <span class="seal">${t.curtainSeal}</span>
+              <span class="seal fade-text">${t.curtainSeal}</span>
               <div class="curtain-phrase">${t.cardCurtainPhrase}</div>
             </div>
           </div>
@@ -1022,22 +1047,22 @@
       const t = UI_TEXT[currentLang];
       if (!isAllUnlocked()) {
         return `
-          <span class="seal">${t.pageLabel(10)}</span>
-          <h2 class="serif">${t.page10LockedTitle}</h2>
+          <span class="seal fade-text">${t.pageLabel(10)}</span>
+          <h2 class="serif fade-text">${t.page10LockedTitle}</h2>
           <div class="curtain-stage" style="margin-top:14px;">
             <div class="curtain-overlay"><div class="curtain-wing"></div><div class="curtain-wing"></div></div>
             <div class="curtain-card-center">
-              <span class="seal">${t.curtainSeal}</span>
+              <span class="seal fade-text">${t.curtainSeal}</span>
               <div class="curtain-phrase">${t.curtainPhrase}</div>
             </div>
           </div>
         `;
       }
       return `
-        <span class="seal">${t.pageLabel(10)}</span>
+        <span class="seal fade-text">${t.pageLabel(10)}</span>
         <div class="secret-epilogue">
           <div class="stamp-big">${t.stampText}</div>
-          <h2 class="serif" style="font-size:34px;">${t.page10OpenTitle}</h2>
+          <h2 class="serif fade-text" style="font-size:34px;">${t.page10OpenTitle}</h2>
           <p style="max-width:580px;margin:12px auto 0;">${t.page10OpenDesc}</p>
         </div>
       `;
