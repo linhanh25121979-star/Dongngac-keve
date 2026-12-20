@@ -54,11 +54,11 @@
     }
 
     .web-corner {
-      position: absolute;
+      position: fixed;
       width: clamp(82px, 13vw, 144px);
       height: clamp(82px, 13vw, 144px);
       pointer-events: none;
-      z-index: 4;
+      z-index: 30;
       opacity: 0.92;
     }
     .web-corner svg { width: 100%; height: 100%; display: block; }
@@ -67,6 +67,95 @@
     .web-corner.bottom-left { bottom: 6px; left: 6px; }
     .web-corner.bottom-right { bottom: 6px; right: 6px; transform: scaleX(-1); }
 
+    /* Màn che to ở đầu */
+    .qr-gate-curtain {
+      position: fixed;
+      inset: 0;
+      z-index: 25;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      background: rgba(34, 20, 14, 0.42);
+      backdrop-filter: blur(4px);
+      -webkit-backdrop-filter: blur(4px);
+      transition: opacity 0.65s ease, visibility 0.65s ease;
+    }
+    .qr-gate-curtain.open {
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+    }
+    .qr-gate-wings {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      pointer-events: none;
+    }
+    .qr-gate-wing {
+      flex: 1;
+      height: 100%;
+      background: repeating-linear-gradient(90deg, #6e1b16 0px, #87231d 16px, #53120e 32px);
+      box-shadow: inset 0 0 60px rgba(0, 0, 0, 0.55);
+      transition: transform 0.85s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .qr-gate-wing.left { transform-origin: left center; }
+    .qr-gate-wing.right { transform-origin: right center; }
+    .qr-gate-curtain.open .qr-gate-wing.left { transform: translateX(-100%); }
+    .qr-gate-curtain.open .qr-gate-wing.right { transform: translateX(100%); }
+
+    .qr-gate-panel {
+      position: relative;
+      z-index: 2;
+      width: min(94vw, 490px);
+      background: linear-gradient(180deg, #fbf4e4 0%, #f1e2c4 100%);
+      border: 2.5px solid var(--brass);
+      border-radius: 16px;
+      padding: 28px 24px;
+      text-align: center;
+      box-shadow:
+        0 20px 48px rgba(0, 0, 0, 0.42),
+        inset 0 0 0 5px rgba(255, 250, 240, 0.7);
+      transition: transform 0.5s ease, opacity 0.4s ease;
+    }
+    .qr-gate-curtain.open .qr-gate-panel {
+      opacity: 0;
+      transform: scale(0.94);
+    }
+    .qr-gate-title {
+      font-family: 'Cormorant Garamond', Georgia, serif;
+      font-size: clamp(27px, 5vw, 35px);
+      line-height: 1.18;
+      color: var(--wood);
+      margin: 10px 0 6px;
+    }
+    .qr-gate-quote {
+      font-family: 'Cormorant Garamond', Georgia, serif;
+      font-style: italic;
+      font-size: 21px;
+      color: var(--vermilion);
+      margin: 12px 0 0;
+      line-height: 1.35;
+    }
+    .qr-gate-actions {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 10px;
+      margin-top: 20px;
+    }
+    .qr-gate-lang {
+      position: absolute;
+      top: 14px;
+      right: 14px;
+    }
+
+    body.gated .container {
+      filter: blur(6px);
+      pointer-events: none;
+      user-select: none;
+    }
+
     .serif { font-family: 'Cormorant Garamond', Georgia, serif; }
 
     .container {
@@ -74,6 +163,7 @@
       margin: 0 auto;
       position: relative;
       z-index: 2;
+      transition: filter 0.5s ease;
     }
 
     .vintage-frame {
@@ -101,6 +191,16 @@
       text-transform: uppercase;
       padding: 4px 11px;
       border-radius: 4px;
+    }
+
+    .reveal-title {
+      opacity: 0;
+      transform: translateY(8px);
+      transition: opacity 0.8s ease, transform 0.8s ease;
+    }
+    .reveal-title.shown {
+      opacity: 1;
+      transform: translateY(0);
     }
 
     h1, h2, h3 { margin: 0; color: var(--wood); }
@@ -145,7 +245,6 @@
       border-radius: 8px; padding: 9px 4px; font-size: 12.5px; font-weight: 700; cursor: pointer;
     }
     .page-btn.active { background: var(--vermilion); color: #fff8ee; border-color: var(--vermilion); }
-    .page-btn.locked-tab { opacity: 0.65; border-style: dashed; background: #efe4cf; }
 
     .page-actions {
       display: flex; justify-content: space-between; gap: 10px;
@@ -157,8 +256,104 @@
       border-radius: 8px; padding: 10px 15px; font-size: 14px; font-weight: 600; cursor: pointer;
     }
     .btn-vintage.secondary { background: transparent; color: var(--wood); }
-    .btn-vintage.locked-card { background: #e9dcc4; color: #7a6652; border-color: var(--border); cursor: not-allowed; }
     .btn-vintage:disabled { opacity: 0.4; cursor: not-allowed; }
+
+    /* Khung rèm nhỏ nằm gọn trong trang thẻ */
+    .card-stage-wrap {
+      position: relative;
+      margin-top: 14px;
+      border-radius: 12px;
+      border: 1.5px solid var(--border);
+      overflow: hidden;
+      min-height: 360px;
+      background: #efe1c6;
+    }
+    .card-secret-content {
+      padding: 8px 16px 18px;
+      transition: filter 0.75s ease, opacity 0.75s ease;
+    }
+    .card-stage-wrap.is-blurred .card-secret-content {
+      filter: blur(12px);
+      opacity: 0.45;
+      pointer-events: none;
+      user-select: none;
+    }
+
+    .card-closed-curtain {
+      position: absolute;
+      inset: 0;
+      z-index: 6;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: repeating-linear-gradient(90deg, #6e1b16 0px, #87231d 14px, #591410 28px);
+      box-shadow: inset 0 0 36px rgba(0, 0, 0, 0.55);
+      transition: opacity 0.6s ease, visibility 0.6s ease;
+    }
+    .card-stage-wrap.unlocked .card-closed-curtain {
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+    }
+
+    .card-drape-curtain {
+      position: absolute;
+      inset: 0;
+      z-index: 5;
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity 0.7s ease;
+    }
+    .card-stage-wrap.unlocked .card-drape-curtain { opacity: 1; }
+    .card-stage-wrap.unlocked.revealed .card-drape-curtain { opacity: 0; }
+    .card-drape-curtain svg { width: 100%; height: 100%; display: block; object-fit: cover; }
+
+    .curtain-card-center {
+      position: relative;
+      z-index: 8;
+      width: min(90%, 420px);
+      background: #fbf4e4;
+      border: 2px solid var(--brass);
+      border-radius: 12px;
+      padding: 22px 18px;
+      text-align: center;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.3);
+    }
+    .curtain-phrase {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 23px;
+      font-weight: 700;
+      color: var(--vermilion);
+      line-height: 1.3;
+      margin: 10px 0 0;
+    }
+
+    .card-reveal-overlay {
+      position: absolute;
+      inset: 0;
+      z-index: 7;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      pointer-events: none;
+      transition: opacity 0.45s ease, visibility 0.45s ease;
+    }
+    .card-reveal-btn {
+      pointer-events: auto;
+      background: var(--vermilion);
+      color: #fff8ee;
+      border: 2px solid #f1d39a;
+      border-radius: 999px;
+      padding: 12px 30px;
+      font-size: 16px;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      box-shadow: 0 10px 26px rgba(42, 31, 22, 0.38);
+      cursor: pointer;
+      transition: transform 0.2s ease, background 0.2s ease;
+    }
+    .card-reveal-btn:hover { background: #771d18; transform: scale(1.04); }
 
     .curtain-stage {
       position: relative; min-height: 320px; border-radius: 12px;
@@ -171,13 +366,6 @@
       background: repeating-linear-gradient(90deg, #6e1b16 0px, #87231d 14px, #591410 28px);
       box-shadow: inset 0 0 24px rgba(0, 0, 0, 0.45);
     }
-    .curtain-card-center {
-      position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%);
-      z-index: 10; width: min(90%, 430px); background: #fbf4e4;
-      border: 2px solid var(--brass); border-radius: 12px; padding: 24px 20px;
-      text-align: center; box-shadow: 0 12px 30px rgba(0, 0, 0, 0.28);
-    }
-    .curtain-phrase { font-family: 'Cormorant Garamond', serif; font-size: 24px; font-weight: 700; color: var(--vermilion); line-height: 1.3; margin: 10px 0 0; }
 
     .card-3d-wrap { perspective: 1100px; width: min(100%, 350px); height: 228px; margin: 18px auto 10px; cursor: pointer; }
     .card-3d-inner { position: relative; width: 100%; height: 100%; transform-style: preserve-3d; transition: transform 0.7s cubic-bezier(0.22, 1, 0.36, 1); }
@@ -202,18 +390,34 @@
       padding: 6px 16px; border-radius: 8px; font-weight: 700; letter-spacing: 0.1em;
       transform: rotate(-2deg); margin-bottom: 12px;
     }
-    .notice-lock {
-      margin-top: 10px; padding: 10px 14px; border-radius: 8px;
-      background: #f7e4df; border: 1px solid #d59d96; color: var(--vermilion);
-      font-size: 14px; font-weight: 600;
-    }
   </style>
 </head>
-<body>
+<body class="gated">
   <div class="web-corner top-left" aria-hidden="true"></div>
   <div class="web-corner top-right" aria-hidden="true"></div>
   <div class="web-corner bottom-left" aria-hidden="true"></div>
   <div class="web-corner bottom-right" aria-hidden="true"></div>
+
+  <!-- Màn che to ở đầu -->
+  <div class="qr-gate-curtain" id="qrCurtain" role="dialog" aria-modal="true" aria-labelledby="gateTitle">
+    <div class="qr-gate-wings" aria-hidden="true">
+      <div class="qr-gate-wing left"></div>
+      <div class="qr-gate-wing right"></div>
+    </div>
+    <div class="qr-gate-panel">
+      <div class="lang-switch qr-gate-lang" role="group" aria-label="Language switch">
+        <button class="lang-btn active" id="gateBtnVi" onclick="setLang('vi')">VI</button>
+        <button class="lang-btn" id="gateBtnEn" onclick="setLang('en')">EN</button>
+      </div>
+      <span class="seal" id="gateSeal">Màn Che • Kẻ Vẽ</span>
+      <h2 class="qr-gate-title" id="gateTitle">Chưa Quét Mã QR</h2>
+      <p id="gateDesc">Thư viện 8 thẻ văn hóa Đông Ngạc đang khép màn. Hãy dùng camera điện thoại quét một trong 8 mã QR (?card=1..8) để vén màn.</p>
+      <div class="qr-gate-quote" id="gateQuote">"Hãy đi tìm thêm những điều mới từ những tấm card còn lại nào!"</div>
+      <div class="qr-gate-actions">
+        <button class="btn-vintage secondary" id="gatePreviewBtn" onclick="openGate()">Mở</button>
+      </div>
+    </div>
+  </div>
 
   <div class="container">
     <div class="vintage-frame">
@@ -260,6 +464,30 @@
     `;
     document.querySelectorAll(".web-corner").forEach(el => { el.innerHTML = CORNER_SVG; });
 
+    const DRAPE_SVG = `
+      <svg viewBox="0 0 800 360" preserveAspectRatio="none">
+        <defs>
+          <linearGradient id="drapeRed" x1="0" y1="0" x2="1" y2="0">
+            <stop offset="0%" stop-color="#681410" />
+            <stop offset="35%" stop-color="#b5261e" />
+            <stop offset="70%" stop-color="#8d1b15" />
+            <stop offset="100%" stop-color="#4e0e0b" />
+          </linearGradient>
+          <linearGradient id="goldTie" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#f7df94" />
+            <stop offset="55%" stop-color="#c9962c" />
+            <stop offset="100%" stop-color="#8a5f11" />
+          </linearGradient>
+        </defs>
+        <path d="M0 0 L385 0 C315 118, 225 186, 150 222 L175 360 L0 360 Z" fill="url(#drapeRed)" opacity="0.96" />
+        <path d="M800 0 L415 0 C485 118, 575 186, 650 222 L625 360 L800 360 Z" fill="url(#drapeRed)" opacity="0.96" />
+        <path d="M92 0 C120 120, 102 230, 82 360" stroke="#3f0b08" stroke-width="9" fill="none" opacity="0.45" />
+        <path d="M708 0 C680 120, 698 230, 718 360" stroke="#3f0b08" stroke-width="9" fill="none" opacity="0.45" />
+        <path d="M126 196 Q158 214 185 204 L180 232 Q152 242 122 222 Z" fill="url(#goldTie)" />
+        <path d="M674 196 Q642 214 615 204 L620 232 Q648 242 678 222 Z" fill="url(#goldTie)" />
+      </svg>
+    `;
+
     (function ensureBgImage() {
       const candidates = ["bg-dinh-ve.jpg", "bg-dinh-ve.jpg.jpg", "bg-dinh-ve.png", "bg-dinh-ve.webp"];
       let idx = 0;
@@ -278,23 +506,30 @@
       vi: {
         docTitle: "Kẻ Vẽ – Đông Ngạc | Thư Viện Ký Ức & Thẻ Tương Tác",
         brandSeal: "Kẻ Vẽ • Đông Ngạc",
+        gateSeal: "Màn Che • Kẻ Vẽ",
+        gateTitle: "Chưa Quét Mã QR",
+        gateDesc: "Thư viện 8 thẻ văn hóa Đông Ngạc đang khép màn. Hãy dùng camera điện thoại quét một trong 8 mã QR (?card=1..8) để vén màn.",
+        gateQuote: "\"Hãy đi tìm thêm những điều mới từ những tấm card còn lại nào!\"",
+        gateBtn: "Mở",
+        revealCardBtn: "Ấn xem",
         progress: (n, total) => `Đã mở ${n}/${total} thẻ`,
         nav1: "Tr.1 Tổng",
         nav10Locked: "Tr.10 🔒",
         nav10Open: "Tr.10 •••",
         navCardOpen: p => `Tr.${p} ✓`,
-        navCardLocked: p => `Tr.${p} 🔒`,
-        lockCardMsg: n => `Thẻ #0${n} đang khóa — hãy quét mã QR của thẻ này để mở.`,
-        lockPage10Msg: "Trang 10 chỉ mở khi bạn quét đủ cả 8/8 mã QR.",
+        navCardLocked: p => `Tr.${p}`,
         page1Seal: "Trang 1 / 10 • Thư Viện Ký Ức Kẻ Vẽ",
         page1Title: "Đông Ngạc — Làng Cổ Khoa Bảng Ven Sông Hồng",
         page1P1: "Đông Ngạc (xưa quen gọi là Kẻ Vẽ) là một trong những làng cổ lâu đời và giàu bản sắc nhất bên bờ sông Hồng. Qua nhiều thế kỷ, vùng đất này không chỉ được biết đến nhờ quần thể đình, chùa, nhà cổ và hệ thống ngõ xóm uốn lượn trầm mặc, mà còn ghi dấu sâu đậm trong sử sách với truyền thống khoa bảng bền bỉ và những bậc tiền nhân tiêu biểu như Tiến sĩ Nguyễn Quý Đức.",
         page1P2: "Bên cạnh chiều sâu lịch sử và nếp sống trọng chữ nghĩa, đời sống văn hóa của Đông Ngạc còn được nuôi dưỡng bởi những lễ hội, lệ làng, nghề thủ công và thức quà dân gian mộc mạc như bánh khoai phồng. Mỗi lớp trầm tích ấy góp phần tạo nên một không gian ký ức vừa trang nghiêm vừa gần gũi, nơi quá khứ vẫn tiếp tục hiện diện trong nhịp sống hôm nay.",
         statusHeading: "Trạng Thái Bộ Thẻ QR",
-        statusDesc: "Các thẻ đang khóa mặc định. Quét đúng QR từng thẻ để mở khóa và xem nội dung.",
+        statusDesc: "Bạn có thể chuyển qua lại mọi trang thẻ; thẻ chưa quét QR sẽ đóng kín màn che, quét đúng QR mới vén rèm.",
         cardOpenBtn: n => `✓ Mở Thẻ #0${n}`,
         cardLockedBtn: n => `🔒 Thẻ #0${n} (Chưa quét QR)`,
         pageLabel: p => `Trang ${p} / 10`,
+        hiddenBadge: "Đang khép màn",
+        hiddenTitle: "Ký Ức Chờ Mở Khóa",
+        cardCurtainPhrase: "Hãy quét mã QR của thẻ này để vén màn!",
         frontLabel: "Mặt trước • Chạm để lật",
         backLabel: "Mặt sau • Chạm để lật lại",
         flipHint: "Chạm vào tấm thẻ để lật xem hai mặt.",
@@ -313,23 +548,30 @@
       en: {
         docTitle: "Ke Ve – Dong Ngac | Memory Library & Interactive Cards",
         brandSeal: "Ke Ve • Dong Ngac",
+        gateSeal: "Curtain • Ke Ve",
+        gateTitle: "QR Code Not Scanned Yet",
+        gateDesc: "The 8-card Dong Ngac library is behind the curtain. Scan one of the 8 QR codes (?card=1..8) with your phone camera to lift it.",
+        gateQuote: "\"Go discover more stories from the remaining cards!\"",
+        gateBtn: "Open",
+        revealCardBtn: "Tap to view",
         progress: (n, total) => `${n}/${total} cards unlocked`,
         nav1: "P.1 Intro",
         nav10Locked: "P.10 🔒",
         nav10Open: "P.10 •••",
         navCardOpen: p => `P.${p} ✓`,
-        navCardLocked: p => `P.${p} 🔒`,
-        lockCardMsg: n => `Card #0${n} is locked — scan this card's QR code to unlock.`,
-        lockPage10Msg: "Page 10 unlocks only after scanning all 8/8 QR cards.",
+        navCardLocked: p => `P.${p}`,
         page1Seal: "Page 1 / 10 • Ke Ve Memory Library",
         page1Title: "Dong Ngac — Ancient Scholar Village by the Red River",
         page1P1: "Dong Ngac (historically known as Ke Ve) is one of the oldest and most culturally distinct villages along the Red River. Over centuries, it has been renowned not only for its communal halls, pagodas, ancient houses, and winding lanes, but also for its enduring scholarly tradition and eminent figures such as Doctor of Letters Nguyen Quy Duc.",
         page1P2: "Alongside its historical depth and reverence for learning, Dong Ngac's cultural life is nourished by village festivals, customary rules, craft traditions, and humble folk delicacies like puffed sweet-potato cakes. Each layer forms a memory space that feels both solemn and intimate.",
         statusHeading: "QR Card Status",
-        statusDesc: "Cards are locked by default. Scan each card's QR code to unlock and read its content.",
+        statusDesc: "You can browse every card page; unscanned cards stay behind a closed curtain until you scan their QR code.",
         cardOpenBtn: n => `✓ Open Card #0${n}`,
         cardLockedBtn: n => `🔒 Card #0${n} (QR required)`,
         pageLabel: p => `Page ${p} / 10`,
+        hiddenBadge: "Curtain closed",
+        hiddenTitle: "Memory Awaiting QR",
+        cardCurtainPhrase: "Scan this card's QR code to lift the curtain!",
         frontLabel: "Front • Tap to flip",
         backLabel: "Back • Tap to flip back",
         flipHint: "Tap the card to flip between both sides.",
@@ -355,10 +597,10 @@
           frontTag: "Thẻ #01 • Thức quà bên sông", frontDesc: "Thức bánh phồng giòn xốp gắn với ký ức chợ quê và nếp nhà Đông Ngạc.",
           backTitle: "Mặt sau Thẻ #01", backText: "Giữ độ nở tròn, giòn ráo và hương bùi đặc trưng của ẩm thực vùng Kẻ Vẽ xưa.",
           detail: [
-            "Bánh khoai phồng là một trong những thức quà mang đậm dấu ấn sinh hoạt ẩm thực của vùng Đông Ngạc (xưa gọi là Kẻ Vẽ). Trong ký ức của nhiều thế hệ cư dân ven sông Hồng, món bánh này không chỉ xuất hiện như một món ăn vặt thông thường mà còn gắn với nhịp sống của những phiên chợ làng, những ngày giỗ chạp, lễ tết và các buổi quây quần bên chén trà nóng. Cách gọi dân dã của người địa phương vừa gợi hình dáng tròn bầu dễ thương vừa phản ánh trực giác của người thưởng thức khi cắn qua lớp vỏ mỏng nhẹ.",
-            "Về mặt kỹ thuật làm bánh, giá trị của bánh khoai phồng nằm ở sự cân bằng giữa nguyên liệu tinh bột, độ ẩm và nhiệt độ xử lý. Ở truyền thống ẩm thực Việt, gạo nếp thơm dẻo đóng vai trò tạo độ dẻo kết dính và hương thơm dịu, trong khi phần nguyên liệu bùi ngọt như khoai hoặc củ đặc trưng giúp khối bột có chiều sâu vị giác thay vì chỉ ngọt gắt. Khi đưa vào chảo dầu hoặc xử lý nhiệt, cấu trúc tinh bột giãn nở tạo nên các khoang khí li ti, khiến viên bánh phồng đều, giữ được độ giòn mà không bị đặc ruột hay ngấy nặng.",
-            "Trong văn hóa quà quê Bắc Bộ, những món bánh khô, bánh phồng hoặc bánh nướng có ưu điểm lớn là bảo quản được lâu, dễ chia phần và thuận tiện mang theo khi đi xa. Nhờ đó, bánh khoai phồng từng là món quà gửi gắm tình cảm của người ở nhà dành cho con cháu đi học, đi làm xa xứ, hoặc là thức quà bày trên mâm tiếp khách giản dị mà chu đáo.",
-            "Khi nhìn lại ở góc độ ẩm thực di sản, sức sống của bánh khoai phồng không nằm ở sự cầu kỳ xa xỉ mà ở sự chắt chiu của đôi tay người làm nghề. Từ khâu chọn gạo, ngâm đãi, xay nghiền, trộn bột, vo viên cho tới canh lửa đều tay, mỗi công đoạn đều đòi hỏi kinh nghiệm tích lũy qua thời gian. Chính sự mộc mạc, rõ ràng và dễ gần ấy giúp món bánh giữ được vị trí riêng trong bức tranh ẩm thực làng cổ Đông Ngạc."
+            "Bánh khoai phồng là một trong những thức quà mang đậm dấu ấn sinh hoạt ẩm thực của vùng Đông Ngạc (xưa gọi là Kẻ Vẽ). Trong ký ức của nhiều thế hệ cư dân ven sông Hồng, món bánh này không chỉ xuất hiện như một món ăn vặt thông thường mà còn gắn với nhịp sống của những phiên chợ làng, những ngày giỗ chạp, lễ tết và các buổi quây quần bên chén trà nóng.",
+            "Về mặt kỹ thuật làm bánh, giá trị của bánh khoai phồng nằm ở sự cân bằng giữa nguyên liệu tinh bột, độ ẩm và nhiệt độ xử lý. Khi đưa vào chảo dầu hoặc xử lý nhiệt, cấu trúc tinh bột giãn nở tạo nên các khoang khí li ti, khiến viên bánh phồng đều và giữ được độ giòn.",
+            "Trong văn hóa quà quê Bắc Bộ, những món bánh khô, bánh phồng có ưu điểm bảo quản được lâu, dễ chia phần và thuận tiện mang theo khi đi xa.",
+            "Sức sống của bánh khoai phồng nằm ở sự chắt chiu của đôi tay người làm nghề từ chọn gạo, ngâm đãi, trộn bột tới canh lửa."
           ],
           funFact: "Tên gọi 'khoai phồng' gợi hình dáng tròn bầu như củ khoai sọ, nhưng độ nở xốp lại phụ thuộc rất lớn vào cách xử lý tinh bột và nhịp tăng nhiệt."
         },
@@ -367,10 +609,10 @@
           frontTag: "Card #01 • Riverside Treat", frontDesc: "A crisp, airy puffed cake tied to village markets and Dong Ngac households.",
           backTitle: "Back of Card #01", backText: "Preserving the rounded puff, crispness, and nutty aroma of historic Ke Ve snacks.",
           detail: [
-            "Puffed cake is one of the signature culinary treats of Dong Ngac (historically called Ke Ve). In the memory of generations along the Red River, it was never merely a casual snack, but part of village market mornings, ancestral anniversaries, holidays, and warm tea gatherings. Its colloquial name evokes a plump round silhouette while capturing the immediate lightness of its crust.",
-            "Technically, its appeal comes from balancing starch, moisture, and heat. In Vietnamese food traditions, fragrant glutinous rice provides cohesion and aroma, while earthy tuber ingredients deepen the flavor beyond simple sweetness. Under controlled heat, starch granules expand into fine air pockets so the cake puffs evenly without turning dense.",
-            "Within northern Vietnamese gifting customs, dry or puffed cakes have long been valued for shelf stability, easy sharing, and travel convenience—making them thoughtful offerings for relatives studying or working far from home.",
-            "Viewed as culinary heritage, its endurance rests on skilled craftsmanship rather than extravagance: selecting grain, soaking, grinding, shaping, and tending the heat all rely on passed-down intuition."
+            "Puffed cake is one of the signature culinary treats of Dong Ngac (historically called Ke Ve), tied to village markets, anniversaries, holidays, and tea gatherings.",
+            "Technically, its appeal comes from balancing starch, moisture, and heat so granules expand evenly into fine air pockets.",
+            "Northern gifting customs valued dry or puffed cakes for shelf stability, sharing, and travel.",
+            "Its endurance rests on skilled craftsmanship from grain selection to heat control."
           ],
           funFact: "Although 'khoai phồng' evokes a plump tuber shape, its puffing ratio depends heavily on starch conditioning and gradual heat control."
         }
@@ -382,22 +624,22 @@
           frontTag: "Thẻ #02 • Không gian cộng đồng", frontDesc: "Ngôi đình cổ ven sông Hồng gắn với sinh hoạt chung của cư dân Đông Ngạc.",
           backTitle: "Mặt sau Thẻ #02", backText: "Trung tâm sinh hoạt văn hóa, tín ngưỡng và ký ức cộng đồng của làng Kẻ Vẽ.",
           detail: [
-            "Đình Vẽ là công trình kiến trúc truyền thống tiêu biểu nằm trong quần thể di tích lịch sử – văn hóa của làng Đông Ngạc bên bờ sông Hồng. Trong đời sống làng xã Việt Nam truyền thống, ngôi đình giữ vai trò đặc biệt quan trọng: vừa là nơi thờ thành hoàng, vừa là không gian hội họp, bàn bạc việc chung và tổ chức các nghi lễ lớn của cộng đồng. Mọi biến chuyển của làng — từ mùa vụ, đê điều, khuyến học đến lễ hội — đều in dấu quanh sân đình và nếp nhà cổ.",
-            "Kiến trúc đình làng Bắc Bộ nổi bật ở hệ thống khung gỗ chịu lực, các mảng chạm khắc dân gian và mái ngói uốn cong tạo nên dáng vẻ bề thế mà vẫn hài hòa với cảnh quan. Dưới những hàng cột gỗ sẫm màu, từng đường nét mây nước, hoa lá, linh vật hay cảnh sinh hoạt được nghệ nhân xưa thể hiện bằng ngôn ngữ tạo hình cô đọng, phản ánh quan niệm thẩm mỹ và thế giới quan của người Việt qua nhiều thế kỷ.",
-            "Không gian sân đình rộng mở đóng vai trò như 'quảng trường làng', nơi ranh giới giữa các xóm nhỏ được xóa nhòa trong những dịp sinh hoạt tập thể. Ở đó, người cao tuổi có chỗ ngồi trang trọng, trẻ nhỏ có khoảng sân chạy nhảy, còn các nghi thức truyền thống được truyền từ đời này sang đời khác bằng sự chứng kiến trực tiếp thay vì chỉ qua sách vở.",
-            "Qua thời gian, đình Vẽ không chỉ là một di tích vật thể để ngắm nhìn mà còn là mốc định vị ký ức của người Đông Ngạc. Mỗi lần nhắc tới đình Vẽ là nhắc tới một nền nếp cộng đồng bền bỉ, nơi sự tôn kính tiền nhân đi cùng tinh thần gắn kết xóm giềng."
+            "Đình Vẽ là công trình kiến trúc truyền thống tiêu biểu nằm trong quần thể di tích lịch sử – văn hóa của làng Đông Ngạc bên bờ sông Hồng.",
+            "Kiến trúc đình làng Bắc Bộ nổi bật ở hệ thống khung gỗ chịu lực, chạm khắc dân gian và mái ngói uốn cong hài hòa với cảnh quan.",
+            "Không gian sân đình rộng mở đóng vai trò như quảng trường làng, nơi truyền dạy nghi thức và gắn kết các thế hệ.",
+            "Đình Vẽ là mốc định vị ký ức của người Đông Ngạc về nền nếp cộng đồng bền bỉ."
           ],
-          funFact: "Cách mở hiên rộng và bố trí mái dốc của đình làng cổ giúp đón gió sông tự nhiên, giữ cho không gian bên trong mát dịu hơn hẳn so với các khối nhà kín."
+          funFact: "Cách mở hiên rộng và bố trí mái dốc của đình làng cổ giúp đón gió sông tự nhiên, giữ cho không gian bên trong mát dịu hơn hẳn."
         },
         en: {
           badge: "Architecture & Heritage", name: "Dinh Ve Communal Hall",
           frontTag: "Card #02 • Civic Landmark", frontDesc: "An ancient communal hall by the Red River anchoring Dong Ngac life.",
           backTitle: "Back of Card #02", backText: "The cultural, ceremonial, and collective-memory hub of Ke Ve.",
           detail: [
-            "Dinh Ve stands as a quintessential traditional structure within Dong Ngac's historic complex along the Red River. In traditional Vietnamese villages, the communal hall served as both tutelary shrine and civic forum where harvests, dikes, scholarships, and major ceremonies were organized.",
-            "Northern communal architecture is distinguished by timber framing, folk carvings, and sweeping tiled roofs that balance grandeur with landscape harmony. Every motif encodes centuries of aesthetic judgment and worldview.",
-            "The open courtyard acted as the village commons, dissolving boundaries between hamlets during collective gatherings while passing ritual knowledge directly from elders to youth.",
-            "Over time, Dinh Ve has remained more than a monument—it is a spatial anchor reminding residents of shared duty and ancestral respect."
+            "Dinh Ve stands as a quintessential traditional structure within Dong Ngac's historic complex along the Red River.",
+            "Northern communal architecture pairs timber framing and folk carvings with sweeping tiled roofs.",
+            "The open courtyard acted as the village commons across generations.",
+            "It remains a spatial anchor of shared duty and ancestral respect."
           ],
           funFact: "Broad eaves and sloped roofs channel natural river breezes, keeping the hall noticeably cooler than enclosed modern buildings."
         }
@@ -409,24 +651,24 @@
           frontTag: "Thẻ #03 • Bậc hiền tài đất Vẽ", frontDesc: "Danh nhân khoa bảng và đại thần triều Lê xuất thân từ làng Đông Ngạc.",
           backTitle: "Mặt sau Thẻ #03", backText: "Nổi bật về học vấn, đức độ, sự nghiệp quan trường và đóng góp cho văn hóa – sử học.",
           detail: [
-            "Nguyễn Quý Đức (1648–1720) là một trong những danh nhân lịch sử nổi bật nhất của làng Đông Ngạc, đại diện tiêu biểu cho truyền thống khoa bảng và phụng sự đất nước của vùng Kẻ Vẽ. Sinh trưởng trong môi trường coi trọng chữ nghĩa, ông sớm nổi tiếng về tư chất thông tuệ, trí nhớ tốt và tinh thần tự học nghiêm túc, từng bước khẳng định tài năng trên con đường khoa cử dưới thời Lê Trung hưng.",
-            "Trong sự nghiệp làm quan, Nguyễn Quý Đức đảm nhiệm nhiều trọng trách quan trọng cả ở triều đình lẫn địa phương, từ công tác giáo dục, thi cử, ngoại giao đến biên soạn và giữ gìn thư tịch. Điểm được sử sách và hậu thế trân trọng ở ông không chỉ là học vị hay chức tước mà là sự điềm tĩnh, thẳng thắn, biết đặt lợi ích chung lên trên toan tính cá nhân trong những giai đoạn chính sự nhiều thử thách.",
-            "Bên cạnh vai trò chính trị – hành chính, đóng góp của ông còn thể hiện ở việc bồi đắp nề nếp học thuật và văn hóa. Những bậc đại khoa xuất thân từ làng quê thường trở thành tấm gương trực tiếp cho lớp trẻ địa phương, cho thấy con đường lập thân bằng tri thức và nhân cách hoàn toàn có thể vươn tới những tầm cao mới.",
-            "Tên tuổi Nguyễn Quý Đức vì thế vượt ra khỏi phạm vi một gia đình hay một dòng họ để trở thành niềm tự hào chung của Đông Ngạc. Khi nhắc đến lịch sử làng cổ, cuộc đời và sự nghiệp của ông luôn là một lát cắt sáng rõ về tinh thần trách nhiệm của kẻ sĩ."
+            "Nguyễn Quý Đức (1648–1720) là danh nhân tiêu biểu cho truyền thống khoa bảng và phụng sự của làng Đông Ngạc.",
+            "Trong sự nghiệp làm quan, ông giữ nhiều trọng trách về giáo dục, thi cử, ngoại giao và biên soạn thư tịch.",
+            "Hậu thế trân trọng sự điềm tĩnh, thẳng thắn và tinh thần đặt lợi ích chung lên trên.",
+            "Tên tuổi ông là niềm tự hào chung của vùng đất Kẻ Vẽ."
           ],
-          funFact: "Ở các làng khoa bảng xưa, danh tiếng của một vị đại khoa thường gắn liền với việc lập thư viện, bia ký hoặc quỹ khuyến học để duy trì ngọn lửa đọc sách cho thế hệ sau."
+          funFact: "Ở các làng khoa bảng xưa, danh tiếng của một vị đại khoa thường gắn liền với việc lập thư viện, bia ký hoặc quỹ khuyến học."
         },
         en: {
           badge: "Historical Figure", name: "Doctor of Letters Nguyen Quy Duc (1648–1720)",
           frontTag: "Card #03 • Scholar of Ke Ve", frontDesc: "A celebrated imperial examination laureate and senior statesman from Dong Ngac.",
           backTitle: "Back of Card #03", backText: "Remembered for scholarship, integrity, statecraft, and literary preservation.",
           detail: [
-            "Nguyen Quy Duc (1648–1720) is among Dong Ngac's most prominent historical figures, embodying the scholarly ethos and public service of Ke Ve during the Later Le dynasty.",
-            "Across roles spanning education, examinations, diplomacy, and compilation of texts, chronicles value him less for titles alone than for composure, candor, and prioritizing public interest.",
-            "His legacy also shaped local academic norms, offering younger villagers concrete proof that disciplined learning and character could reach the highest tiers of service.",
-            "Today his name belongs to the whole village as a lasting benchmark of civic responsibility."
+            "Nguyen Quy Duc (1648–1720) embodies the scholarly ethos and public service of Ke Ve.",
+            "Across education, examinations, diplomacy, and compilation, chronicles value his composure and candor.",
+            "His legacy shaped local academic norms for younger villagers.",
+            "Today his name anchors civic pride across the village."
           ],
-          funFact: "In historic scholar villages, a laureate's reputation was often tied to endowments, steles, or libraries that kept study accessible to later generations."
+          funFact: "In historic scholar villages, a laureate's reputation was often tied to endowments, steles, or libraries."
         }
       },
       {
@@ -436,22 +678,22 @@
           frontTag: "Thẻ #04 • Đất học ven sông Hồng", frontDesc: "Nếp trọng chữ nghĩa và bề dày khoa cử làm nên danh tiếng làng cổ.",
           backTitle: "Mặt sau Thẻ #04", backText: "Một trong những vùng quê có truyền thống đỗ đạt và trí thức nổi bật bậc nhất vùng Thăng Long – Hà Nội.",
           detail: [
-            "Đông Ngạc từ lâu đã được biết đến như một làng khoa bảng tiêu biểu ở vùng ven kinh thành Thăng Long – Hà Nội, nơi việc học được xem là nền tảng bền vững để lập thân và dựng xây gia phong. Qua nhiều thế kỷ, nhiều dòng họ tại làng đã có người đỗ đạt cao, giữ cương vị quan lại, nhà giáo, thầy thuốc, nhà nghiên cứu và hoạt động văn hóa, tạo nên mật độ nhân tài hiếm có.",
-            "Truyền thống hiếu học ở Đông Ngạc không dừng ở những kỳ thi khoa cử cổ mà thể hiện rõ qua cách tổ chức đời sống gia đình. Gia phả, nhà thờ họ, văn bia và những lời răn dạy về cách làm người được lưu giữ cẩn trọng, giúp con cháu hiểu rằng học vấn phải đi đôi với đức hạnh, sự khiêm nhường và ý thức phụng sự cộng đồng.",
-            "Đặc trưng đáng chú ý của đất học Kẻ Vẽ là tính lan tỏa giữa các thế hệ. Những người thành đạt thường quay lại hỗ trợ việc học cho con em trong làng, góp phần hình thành môi trường cạnh tranh lành mạnh nhưng vẫn giàu tính tương trợ, hạn chế tình trạng học vì hư danh.",
-            "Nhờ vậy, danh xưng 'làng Tiến sĩ' của Đông Ngạc không chỉ là con số thống kê trong sử cũ mà là một bản sắc văn hóa sống động. Nó lý giải vì sao nhiều nếp nhà cổ ở đây vẫn giữ được sự chỉn chu, trọng tri thức và trân trọng giá trị lịch sử."
+            "Đông Ngạc là làng khoa bảng tiêu biểu ở vùng ven kinh thành Thăng Long – Hà Nội.",
+            "Gia phả, nhà thờ họ và văn bia lưu giữ nếp dạy con cháu học đi đôi với đức hạnh.",
+            "Những người thành đạt thường quay lại hỗ trợ việc học cho con em trong làng.",
+            "Danh xưng 'làng Tiến sĩ' là bản sắc văn hóa sống động."
           ],
-          funFact: "Trong nhiều gia phả làng khoa bảng, lời dặn về giữ chữ tín, hiếu thảo và liêm chính thường được đặt ở vị trí mở đầu, trước cả kỳ vọng thi cử."
+          funFact: "Trong nhiều gia phả làng khoa bảng, lời dặn về giữ chữ tín, hiếu thảo và liêm chính thường được đặt ở vị trí mở đầu."
         },
         en: {
           badge: "Scholarly Tradition", name: "Dong Ngac Scholar Village",
           frontTag: "Card #04 • Heritage of Learning", frontDesc: "Generational reverence for letters and examinations near Thang Long.",
           backTitle: "Back of Card #04", backText: "One of the most celebrated centers of degree-holders and intellectuals around Hanoi.",
           detail: [
-            "Dong Ngac has long been recognized as a premier scholar village near Thang Long–Hanoi, producing officials, educators, physicians, and researchers across multiple lineages.",
-            "Its learning culture lives inside genealogies, ancestral halls, and family precepts emphasizing that erudition must pair with humility and service.",
-            "Successful alumni frequently reinvested in mentoring younger villagers, fostering mutual support rather than hollow status-seeking.",
-            "As a result, 'Scholar Village' remains an active identity rather than a mere archival statistic."
+            "Dong Ngac has long been recognized as a premier scholar village near Thang Long–Hanoi.",
+            "Lineage halls and family precepts emphasize pairing erudition with humility.",
+            "Alumni frequently mentored younger villagers in mutual support.",
+            "'Scholar Village' remains an active identity."
           ],
           funFact: "Many lineage records place trustworthiness, filial piety, and probity ahead of examination ambitions."
         }
@@ -463,24 +705,24 @@
           frontTag: "Thẻ #05 • Không gian tĩnh lặng", frontDesc: "Ngôi chùa cổ gắn với đời sống Phật giáo và chiều sâu nhân ái của cư dân.",
           backTitle: "Mặt sau Thẻ #05", backText: "Điểm tựa tâm linh góp phần hoàn chỉnh bức tranh văn hóa đình – đền – chùa của Đông Ngạc.",
           detail: [
-            "Chùa Tư Khánh là một trong những cơ sở thờ tự quan trọng góp phần tạo nên chiều sâu tâm linh cho làng Đông Ngạc. Trong cấu trúc văn hóa của làng Việt cổ, nếu đình làng gắn với công vụ và sinh hoạt cộng đồng thì chùa làng là nơi nuôi dưỡng sự tĩnh tại, lòng từ bi và khả năng hướng thiện của mỗi người dân.",
-            "Trải qua nhiều lần trùng tu và biến thiên của lịch sử, không gian chùa vẫn giữ được sự trang nghiêm, trầm mặc đặc trưng của Phật giáo Bắc Bộ. Các lớp kiến trúc, hệ thống tượng thờ, hoành phi câu đối và cách bài trí sân vườn tạo nên cảm giác tách biệt khỏi sự ồn ào bên ngoài, giúp người bước vào dễ lắng lại tâm trí.",
-            "Đời sống tín ngưỡng tại chùa Tư Khánh gắn chặt với những dịp lễ tiết trong năm, cầu quốc thái dân an, mưa thuận gió hòa và nhắc nhở con người về nhân quả, sự sẻ chia. Nhiều hoạt động thiện nguyện, chăm lo người yếu thế và giữ gìn vệ sinh – cảnh quan chung cũng thường bắt nguồn từ tinh thần ấy.",
-            "Sự hiện diện của chùa Tư Khánh cho thấy bản sắc Đông Ngạc không chỉ có sự cứng cỏi của khoa bảng hay sự náo nhiệt của lễ hội, mà còn có một tầng trầm lắng nhân hậu giúp cộng đồng giữ được sự cân bằng."
+            "Chùa Tư Khánh góp phần tạo nên chiều sâu tâm linh cho làng Đông Ngạc.",
+            "Không gian chùa giữ nét trang nghiêm, trầm mặc đặc trưng của Phật giáo Bắc Bộ.",
+            "Các lễ tiết và hoạt động thiện nguyện nuôi dưỡng sự sẻ chia trong cộng đồng.",
+            "Chùa giúp cân bằng nhịp sống khoa bảng và lễ hội bằng sự tĩnh tại."
           ],
-          funFact: "Ở nhiều ngôi chùa cổ Bắc Bộ, hành lang thấp và khoảng sân lát gạch giúp âm thanh trầm bổng lan nhẹ, tạo hiệu ứng âm học rất dịu cho không gian thiền định."
+          funFact: "Hành lang thấp và khoảng sân lát gạch giúp âm thanh trầm bổng lan nhẹ, tạo hiệu ứng âm học dịu cho không gian thiền định."
         },
         en: {
           badge: "Faith & Spirituality", name: "Tu Khanh Pagoda",
           frontTag: "Card #05 • Quiet Sanctuary", frontDesc: "An ancient Buddhist temple cultivating compassion and stillness.",
           backTitle: "Back of Card #05", backText: "A spiritual anchor completing Dong Ngac's communal-hall, shrine, and pagoda triad.",
           detail: [
-            "Tu Khanh Pagoda adds contemplative depth to Dong Ngac. Where communal halls organized public affairs, pagodas nurtured inner calm, ethics, and mutual care.",
-            "Across restorations, its timber layers, statues, couplets, and courtyards create a threshold away from daily noise.",
-            "Seasonal observances and charitable acts reinforce generosity and stewardship of shared surroundings.",
-            "It balances scholarly ambition and festive energy with quiet empathy."
+            "Tu Khanh Pagoda adds contemplative depth to Dong Ngac.",
+            "Timber layers, statues, and courtyards create a quiet threshold.",
+            "Seasonal observances and charitable acts reinforce stewardship.",
+            "It balances scholarly ambition with empathy."
           ],
-          funFact: "Low corridors and brick courtyards in northern pagodas soften reverberation, supporting unhurried contemplation."
+          funFact: "Low corridors and brick courtyards soften reverberation, supporting unhurried contemplation."
         }
       },
       {
@@ -490,22 +732,22 @@
           frontTag: "Thẻ #06 • Nề nếp cố hương", frontDesc: "Những nghi thức rước tế, hương ước và phép ứng xử giữ gìn trật tự làng xã.",
           backTitle: "Mặt sau Thẻ #06", backText: "Nơi thể hiện lòng biết ơn tiền nhân, tinh thần kính lão và sự gắn kết cộng đồng.",
           detail: [
-            "Lễ hội và lệ làng ở Đông Ngạc là hệ thống thực hành văn hóa giúp cộng đồng duy trì sự gắn kết và bản sắc qua nhiều thế kỷ. Trong xã hội truyền thống, bên cạnh pháp luật của nhà nước, hương ước và lệ làng đóng vai trò điều chỉnh hành vi hằng ngày, quy định rõ trách nhiệm của từng cá nhân đối với gia đình, dòng họ và xóm giềng.",
-            "Các nghi thức trong lễ hội truyền thống — từ dâng hương, tế lễ, rước kiệu đến tưởng niệm các bậc khai khẩn, có công với làng — mang ý nghĩa giáo dục trực quan sâu sắc. Chúng giúp người tham dự nhận diện rõ ai là người đã đặt nền móng cho cuộc sống hôm nay, từ đó nuôi dưỡng thái độ tri ân thay vì quên lãng.",
-            "Nét đẹp nổi bật trong nếp làng cổ là sự đề cao đạo lý 'kính lão trọng hiền'. Người cao tuổi được trân trọng vì kinh nghiệm sống; người có đóng góp cho cộng đồng được ghi nhận bằng danh dự; các mâu thuẫn nhỏ được hòa giải qua uy tín của những người đứng tuổi.",
-            "Dù nhịp sống hiện đại làm giảm bớt một số thủ tục rườm rà, tinh thần cốt lõi của lệ làng Đông Ngạc — trọng nghĩa tình, giữ kỷ cương và biết ơn nguồn cội — vẫn là sợi dây giữ cho cộng đồng không bị rời rạc."
+            "Lễ hội và lệ làng giúp cộng đồng Đông Ngạc duy trì sự gắn kết qua nhiều thế kỷ.",
+            "Nghi thức rước tế và tưởng niệm nuôi dưỡng thái độ tri ân nguồn cội.",
+            "Đạo lý kính lão trọng hiền giữ vai trò hòa giải và gắn kết xóm giềng.",
+            "Tinh thần trọng nghĩa tình vẫn là sợi dây giữ cộng đồng bền chặt."
           ],
-          funFact: "Trong văn hóa làng Việt, uy tín trước cộng đồng thường được giữ gìn rất kỹ vì lời nhận xét của làng xóm theo suốt cuộc đời mỗi người."
+          funFact: "Trong văn hóa làng Việt, uy tín trước cộng đồng thường được giữ gìn rất kỹ vì lời nhận xét của làng xóm theo suốt cuộc đời."
         },
         en: {
           badge: "Customs & Festivals", name: "Dong Ngac Festivals & Village Rules",
           frontTag: "Card #06 • Ancestral Order", frontDesc: "Processions, charters, and etiquette sustaining community cohesion.",
           backTitle: "Back of Card #06", backText: "Expressions of gratitude toward founders, elders, and civic contributors.",
           detail: [
-            "Festivals and customary charters in Dong Ngac guided everyday conduct alongside formal law, clarifying duties to family, lineage, and neighbors.",
-            "Offerings, processions, and commemorations provide tangible civic education about who laid the village's foundations.",
-            "Respect for elders and proven contributors anchored mediation and social trust.",
-            "Even as formalities evolve, gratitude and mutual obligation continue to hold the community together."
+            "Festivals and customary charters guided everyday conduct alongside formal law.",
+            "Commemorations provide tangible education about village founders.",
+            "Respect for elders anchored mediation and trust.",
+            "Gratitude continues to hold the community together."
           ],
           funFact: "Reputation within the village carried lifelong weight because neighborly judgment followed every household."
         }
@@ -517,21 +759,21 @@
           frontTag: "Thẻ #07 • Mạng lưới lối đi xưa", frontDesc: "Những con ngõ uốn lượn, cổng gạch rêu phong và nếp nhà vườn đặc trưng.",
           backTitle: "Mặt sau Thẻ #07", backText: "Cấu trúc không gian vừa riêng tư vừa mở nối, phản ánh tư duy thích nghi khí hậu của người xưa.",
           detail: [
-            "Hệ thống ngõ xóm ở Đông Ngạc là một trong những đặc điểm nhận diện rõ nét nhất của làng cổ ven sông Hồng. Khác với những tuyến phố thẳng tắp, vuông vức của đô thị hiện đại, các ngõ ở đây phân nhánh nhỏ dần, uốn lượn mềm mại và tạo ra nhiều khoảng dừng bất ngờ trước cổng gạch, bức tường rêu hoặc giếng cổ.",
-            "Cách tổ chức không gian ấy xuất phát từ cả yếu tố phòng vệ lẫn khí hậu. Những khúc cua gấp làm giảm tốc độ gió lùa mạnh, hạn chế bụi bặm và tạo bóng râm liên tục trong những ngày nắng gắt, giúp việc đi bộ trong làng luôn có cảm giác dịu mát hơn.",
-            "Xen giữa các ngõ nhỏ là những ngôi nhà cổ mang dấu ấn kiến trúc truyền thống với sân gạch, hiên nhà, bộ khung gỗ và khoảng vườn trồng cây ăn quả hoặc cây cảnh. Sự chuyển tiếp từ không gian công cộng sang không gian riêng tư diễn ra mượt mà nhờ bậc thềm, cổng và hàng rào xanh.",
-            "Đi qua những con ngõ này giống như đọc một cuốn biên niên sử bằng gạch ngói và cây xanh. Từng lớp tu sửa qua các thời kỳ cho thấy người dân Đông Ngạc luôn cố gắng giữ lại cái hồn cũ trong khi vẫn thích nghi với nhu cầu sinh hoạt mới."
+            "Hệ thống ngõ xóm uốn lượn là đặc điểm nhận diện rõ nét của làng cổ bên sông Hồng.",
+            "Các khúc cua giảm gió lùa, hạn chế bụi và tạo bóng râm tự nhiên.",
+            "Nhà cổ với sân gạch, khung gỗ và vườn cây chuyển tiếp mượt mà từ công cộng sang riêng tư.",
+            "Đi qua ngõ cổ giống như đọc biên niên sử bằng gạch ngói và cây xanh."
           ],
-          funFact: "Ngõ làng cổ uốn lượn không chỉ tạo chiều sâu thị giác mà còn giúp chia nhỏ luồng gió và ánh nắng, giữ cho vi khí hậu bên trong làng ổn định hơn."
+          funFact: "Ngõ làng cổ uốn lượn giúp chia nhỏ luồng gió và ánh nắng, giữ cho vi khí hậu bên trong làng ổn định hơn."
         },
         en: {
           badge: "Historic Fabric", name: "Ke Ve Lanes & Ancient Houses",
           frontTag: "Card #07 • Winding Pathways", frontDesc: "Curving alleys, mossy brick gates, and garden-courtyard dwellings.",
           backTitle: "Back of Card #07", backText: "A spatial layout balancing privacy, connection, and climate adaptation.",
           detail: [
-            "Dong Ngac's lanes define its silhouette along the Red River—branching organically into pauses before brick gates, moss walls, and old wells.",
-            "Sharp turns tempered gusts, reduced dust, and preserved shade during harsh summers.",
-            "Courtyard houses with timber frames and fruit gardens transition smoothly from public paths to private life.",
+            "Dong Ngac's lanes branch organically before brick gates, moss walls, and old wells.",
+            "Sharp turns tempered gusts and preserved shade.",
+            "Courtyard houses transition smoothly from public paths to private life.",
             "Walking these lanes reads like a chronicle in brick and foliage."
           ],
           funFact: "Curving village lanes break up wind tunnels and solar exposure, stabilizing local microclimates."
@@ -544,24 +786,24 @@
           frontTag: "Thẻ #08 • Giá trị bàn tay", frontDesc: "Sự kiên nhẫn, tinh tế và tính kế thừa trong các nghề truyền thống của vùng quê.",
           backTitle: "Mặt sau Thẻ #08", backText: "Tôn vinh tri thức kinh nghiệm tích lũy qua lao động bền bỉ của cư dân Đông Ngạc.",
           detail: [
-            "Bên cạnh truyền thống khoa bảng, lịch sử của làng Đông Ngạc còn được dệt nên từ những nghề thủ công, chế biến và kỹ năng lao động gắn với đời sống thường nhật. Trong văn hóa Việt Nam, lao động chân tay chưa bao giờ tách rời khỏi tri thức; ngược lại, mỗi nghề đều có 'bí quyết nghề' được đúc kết qua hàng trăm lần thử nghiệm và điều chỉnh.",
-            "Đặc trưng của nghề truyền thống nằm ở sự gắn kết với nguyên liệu bản địa và nhịp điệu tự nhiên. Từ việc chọn thời điểm phơi sấy, canh độ ẩm, điều chỉnh lửa đến cách tạo hình, người làm nghề phải đọc được những biến đổi nhỏ nhất của môi trường xung quanh mà không thể dựa hoàn toàn vào công thức máy móc.",
-            "Tính kế thừa trong nghề xưa thường diễn ra theo lối truyền khẩu và làm cùng nhau. Người trẻ quan sát, phụ việc, sửa từng lỗi nhỏ dưới sự kèm cặp trực tiếp của người đi trước, qua đó học được cả kỹ thuật lẫn sự nhẫn nại, trung thực với sản phẩm mình tạo ra.",
-            "Nhìn từ góc độ văn hóa, ký ức lao động giúp cân bằng hình ảnh về quá khứ: lịch sử không chỉ có những trang sử lớn hay danh hiệu cao quý, mà còn có mồ hôi, sự khéo léo và niềm tự hào thầm lặng của những con người bình dị."
+            "Lịch sử Đông Ngạc còn được dệt nên từ nghề thủ công và kỹ năng lao động gắn với đời sống.",
+            "Người làm nghề đọc nhịp điệu nguyên liệu, độ ẩm và lửa qua kinh nghiệm thực tế.",
+            "Tính kế thừa diễn ra qua truyền khẩu và làm cùng nhau.",
+            "Ký ức lao động tôn vinh niềm tự hào thầm lặng của người làm nghề."
           ],
-          funFact: "Nhiều kinh nghiệm thủ công cổ truyền thực chất là vật lý – hóa học ứng dụng rất sớm, được đúc kết thành câu ngắn gọn để dễ nhớ và truyền lại."
+          funFact: "Nhiều kinh nghiệm thủ công cổ truyền thực chất là vật lý – hóa học ứng dụng rất sớm, đúc kết thành câu ngắn gọn."
         },
         en: {
           badge: "Crafts & Labor", name: "Traditional Crafts & Memory of Work",
           frontTag: "Card #08 • Skill of the Hand", frontDesc: "Patience, precision, and apprenticeship in everyday rural trades.",
           backTitle: "Back of Card #08", backText: "Honoring practical knowledge accumulated through generations of labor.",
           detail: [
-            "Alongside scholarship, Dong Ngac's history includes crafts and food preparation built on trial, observation, and tacit know-how.",
-            "Traditional trades read local materials and weather cues—drying windows, humidity, and fire—beyond rigid formulas.",
-            "Apprenticeship worked through side-by-side practice, instilling both technique and honesty in workmanship.",
-            "Labor memory balances history with the quiet pride of everyday makers."
+            "Dong Ngac's history includes crafts and food preparation built on trial and observation.",
+            "Traditional trades read local materials and weather cues beyond rigid formulas.",
+            "Apprenticeship instilled both technique and honesty.",
+            "Labor memory honors the quiet pride of everyday makers."
           ],
-          funFact: "Many traditional craft rules encode early applied physics and chemistry in compact, memorable phrases."
+          funFact: "Many traditional craft rules encode early applied physics and chemistry in compact phrases."
         }
       }
     ];
@@ -592,44 +834,60 @@
       return n >= 1 && n <= 8 ? n : null;
     })();
 
+    let gateOpened = Boolean(qrCard);
+    const revealedCards = new Set();
+
     if (qrCard && !openedCards.includes(qrCard)) {
       openedCards.push(qrCard);
       saveOpenedCards(openedCards);
     }
 
-    function isCardUnlocked(cardNum) { return openedCards.includes(cardNum); }
-    function isAllUnlocked() { return openedCards.length >= CARD_PAGES.length; }
-    function isPageAccessible(pageNum) {
-      if (pageNum === 1) return true;
-      if (pageNum >= 2 && pageNum <= 9) return isCardUnlocked(pageNum - 1);
-      if (pageNum === 10) return isAllUnlocked();
-      return false;
+    function syncGate() {
+      const curtain = document.getElementById("qrCurtain");
+      curtain.classList.toggle("open", gateOpened);
+      document.body.classList.toggle("gated", !gateOpened);
     }
 
+    function openGate() {
+      gateOpened = true;
+      currentPage = qrCard ? qrCard + 1 : 1;
+      syncGate();
+      render();
+    }
+
+    function revealCardContent(cardNum) {
+      revealedCards.add(cardNum);
+      render();
+    }
+
+    function isCardUnlocked(cardNum) { return openedCards.includes(cardNum); }
+    function isAllUnlocked() { return openedCards.length >= CARD_PAGES.length; }
+
     let currentPage = qrCard ? qrCard + 1 : 1;
-    let lockNotice = "";
 
     function setLang(lang) {
       currentLang = lang === "en" ? "en" : "vi";
       try { localStorage.setItem(LANG_KEY, currentLang); } catch {}
       document.documentElement.lang = currentLang;
       document.title = UI_TEXT[currentLang].docTitle;
-      lockNotice = "";
       render();
     }
 
     function goToPage(p) {
-      const t = UI_TEXT[currentLang];
-      const target = Math.max(1, Math.min(10, p));
-      if (!isPageAccessible(target)) {
-        lockNotice = target === 10 ? t.lockPage10Msg : t.lockCardMsg(target - 1);
-        render();
-        return;
-      }
-      lockNotice = "";
-      currentPage = target;
+      currentPage = Math.max(1, Math.min(10, p));
       render();
       window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function renderGate() {
+      const t = UI_TEXT[currentLang];
+      document.getElementById("gateSeal").textContent = t.gateSeal;
+      document.getElementById("gateTitle").textContent = t.gateTitle;
+      document.getElementById("gateDesc").textContent = t.gateDesc;
+      document.getElementById("gateQuote").textContent = t.gateQuote;
+      document.getElementById("gatePreviewBtn").textContent = t.gateBtn;
+      document.getElementById("gateBtnVi").classList.toggle("active", currentLang === "vi");
+      document.getElementById("gateBtnEn").classList.toggle("active", currentLang === "en");
     }
 
     function renderNav() {
@@ -642,11 +900,10 @@
       navEl.innerHTML = "";
       for (let p = 1; p <= 10; p++) {
         const btn = document.createElement("button");
-        const ok = isPageAccessible(p);
-        btn.className = "page-btn" + (p === currentPage ? " active" : "") + (!ok ? " locked-tab" : "");
+        btn.className = "page-btn" + (p === currentPage ? " active" : "");
         if (p === 1) btn.textContent = t.nav1;
         else if (p === 10) btn.textContent = isAllUnlocked() ? t.nav10Open : t.nav10Locked;
-        else btn.textContent = ok ? t.navCardOpen(p) : t.navCardLocked(p);
+        else btn.textContent = isCardUnlocked(p - 1) ? t.navCardOpen(p) : t.navCardLocked(p);
         btn.onclick = () => goToPage(p);
         navEl.appendChild(btn);
       }
@@ -657,7 +914,7 @@
       const t = UI_TEXT[currentLang];
       const statusButtons = CARD_PAGES.map(c => {
         const isOpen = isCardUnlocked(c.cardNum);
-        return `<button class="btn-vintage ${isOpen ? "" : "locked-card"}" onclick="goToPage(${c.page})">${isOpen ? t.cardOpenBtn(c.cardNum) : t.cardLockedBtn(c.cardNum)}</button>`;
+        return `<button class="btn-vintage ${isOpen ? "" : "secondary"}" onclick="goToPage(${c.page})">${isOpen ? t.cardOpenBtn(c.cardNum) : t.cardLockedBtn(c.cardNum)}</button>`;
       }).join("");
       return `
         <span class="seal">${t.page1Seal}</span>
@@ -668,7 +925,6 @@
           <h3 class="serif" style="font-size:23px;">${t.statusHeading}</h3>
           <p style="margin-top:6px;">${t.statusDesc}</p>
           <div style="display:flex; flex-wrap:wrap; gap:8px; margin-top:12px;">${statusButtons}</div>
-          ${lockNotice ? `<div class="notice-lock">${lockNotice}</div>` : ""}
         </div>
       `;
     }
@@ -677,30 +933,57 @@
       const t = UI_TEXT[currentLang];
       const d = cardObj[currentLang];
       const paragraphs = d.detail.map(text => `<p>${text}</p>`).join("");
+      const isUnlocked = isCardUnlocked(cardObj.cardNum);
+      const isRevealed = revealedCards.has(cardObj.cardNum);
+
+      const wrapClasses = ["card-stage-wrap"];
+      if (isUnlocked) wrapClasses.push("unlocked");
+      if (isRevealed) wrapClasses.push("revealed");
+      if (!isUnlocked || !isRevealed) wrapClasses.push("is-blurred");
+
       return `
-        <span class="seal">${t.pageLabel(cardObj.page)} • ${d.badge}</span>
-        <h2 class="serif">${d.name}</h2>
-        <div class="card-3d-wrap" onclick="this.classList.toggle('flipped')">
-          <div class="card-3d-inner">
-            <div class="card-face card-front">
-              <div class="card-sub">${d.frontTag}</div>
-              <div><div class="card-title serif">${d.name}</div><p style="color:#efe0c2;font-size:14px;">${d.frontDesc}</p></div>
-              <div style="font-size:12.5px;color:#e2c285;">${t.frontLabel}</div>
+        <span class="seal reveal-title ${isUnlocked ? "shown" : ""}">${t.pageLabel(cardObj.page)} • ${isUnlocked ? d.badge : t.hiddenBadge}</span>
+        <h2 class="serif reveal-title ${isUnlocked ? "shown" : ""}">${isUnlocked ? d.name : t.hiddenTitle}</h2>
+
+        <div class="${wrapClasses.join(" ")}" id="cardStage-${cardObj.cardNum}">
+          <div class="card-secret-content">
+            <div class="card-3d-wrap" onclick="this.classList.toggle('flipped')">
+              <div class="card-3d-inner">
+                <div class="card-face card-front">
+                  <div class="card-sub">${d.frontTag}</div>
+                  <div><div class="card-title serif">${d.name}</div><p style="color:#efe0c2;font-size:14px;">${d.frontDesc}</p></div>
+                  <div style="font-size:12.5px;color:#e2c285;">${t.frontLabel}</div>
+                </div>
+                <div class="card-face card-back">
+                  <div style="font-size:12.5px;font-weight:700;color:var(--vermilion);">${d.backTitle}</div>
+                  <div><p style="color:var(--ink);font-size:14.5px;">${d.backText}</p></div>
+                  <div style="font-size:12.5px;color:var(--ink-soft);">${t.backLabel}</div>
+                </div>
+              </div>
             </div>
-            <div class="card-face card-back">
-              <div style="font-size:12.5px;font-weight:700;color:var(--vermilion);">${d.backTitle}</div>
-              <div><p style="color:var(--ink);font-size:14.5px;">${d.backText}</p></div>
-              <div style="font-size:12.5px;color:var(--ink-soft);">${t.backLabel}</div>
+            <div class="flip-hint">${t.flipHint}</div>
+            <div class="detail-box">
+              <h3 class="serif" style="font-size:23px;">${t.detailHeading}</h3>
+              ${paragraphs}
+            </div>
+            <div class="fun-fact"><strong>${t.funFactLabel}</strong> ${d.funFact}</div>
+          </div>
+
+          <div class="card-drape-curtain" aria-hidden="true">${DRAPE_SVG}</div>
+
+          <div class="card-closed-curtain">
+            <div class="curtain-card-center">
+              <span class="seal">${t.curtainSeal}</span>
+              <div class="curtain-phrase">${t.cardCurtainPhrase}</div>
             </div>
           </div>
+
+          ${isUnlocked && !isRevealed ? `
+            <div class="card-reveal-overlay">
+              <button class="card-reveal-btn" onclick="revealCardContent(${cardObj.cardNum})">${t.revealCardBtn}</button>
+            </div>
+          ` : ""}
         </div>
-        <div class="flip-hint">${t.flipHint}</div>
-        <div class="detail-box">
-          <h3 class="serif" style="font-size:23px;">${t.detailHeading}</h3>
-          ${paragraphs}
-        </div>
-        <div class="fun-fact"><strong>${t.funFactLabel}</strong> ${d.funFact}</div>
-        ${lockNotice ? `<div class="notice-lock">${lockNotice}</div>` : ""}
       `;
     }
 
@@ -730,7 +1013,9 @@
     }
 
     function render() {
+      renderGate();
       renderNav();
+      syncGate();
       const t = UI_TEXT[currentLang];
       const stageEl = document.getElementById("pageStage");
       let html = currentPage === 1 ? renderPage1() : currentPage <= 9 ? renderCardPage(CARD_PAGES.find(c => c.page === currentPage)) : renderPage10();
