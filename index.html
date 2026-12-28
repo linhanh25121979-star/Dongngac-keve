@@ -54,11 +54,11 @@
     }
 
     .web-corner {
-      position: fixed;
-      width: clamp(76px, 12.5vw, 136px);
-      height: clamp(76px, 12.5vw, 136px);
+      position: absolute;
+      width: clamp(92px, 13vw, 150px);
+      height: clamp(92px, 13vw, 150px);
       pointer-events: none;
-      z-index: 30;
+      z-index: 1;
       opacity: 0.96;
     }
     .web-corner svg {
@@ -71,7 +71,6 @@
     .web-corner.top-left { top: 0; left: 0; transform: scaleY(-1); }
     .web-corner.top-right { top: 0; right: 0; transform: scale(-1, -1); }
 
-    /* Màn che to phủ kín toàn màn hình ở đầu */
     .qr-gate-curtain {
       position: fixed;
       inset: 0;
@@ -272,7 +271,6 @@
     .btn-vintage.secondary { background: transparent; color: var(--wood); }
     .btn-vintage:disabled { opacity: 0.4; cursor: not-allowed; }
 
-    /* Khung rèm nhỏ nằm gọn trong trang thẻ */
     .card-stage-wrap {
       position: relative;
       margin-top: 14px;
@@ -327,7 +325,7 @@
       overflow: hidden;
     }
     .card-stage-wrap.is-opening .card-drape-curtain {
-      transform: scaleX(1.32) translateY(-10%);
+      transform: scaleX(1.22) translateY(-6%);
       opacity: 0;
     }
     .card-stage-wrap.revealed .card-drape-curtain {
@@ -335,21 +333,21 @@
       transform: translateY(-28%);
     }
     .drape-svg-wrap {
+      position: relative;
       width: 100%;
       height: 100%;
-      display: flex;
-      justify-content: space-between;
     }
     .drape-panel {
+      position: absolute;
+      top: 0;
       width: 52%;
       height: 100%;
-      flex-shrink: 0;
       transition: transform 0.9s cubic-bezier(0.22, 1, 0.36, 1);
     }
-    .drape-panel.left { transform-origin: top left; }
-    .drape-panel.right { transform-origin: top right; transform: scaleX(-1); }
-    .card-stage-wrap.is-opening .drape-panel.left { transform: translateX(-48%) rotate(-6deg); }
-    .card-stage-wrap.is-opening .drape-panel.right { transform: scaleX(-1) translateX(-48%) rotate(-6deg); }
+    .drape-panel.left { left: 0; transform-origin: top left; }
+    .drape-panel.right { right: 0; transform-origin: top right; transform: scaleX(-1); }
+    .card-stage-wrap.is-opening .drape-panel.left { transform: translateX(-52%) rotate(-6deg); }
+    .card-stage-wrap.is-opening .drape-panel.right { transform: scaleX(-1) translateX(-52%) rotate(-6deg); }
 
     .curtain-card-center {
       position: relative;
@@ -441,7 +439,6 @@
   <div class="web-corner bottom-left" aria-hidden="true"></div>
   <div class="web-corner bottom-right" aria-hidden="true"></div>
 
-  <!-- Màn che to phủ kín toàn màn hình ở đầu -->
   <div class="qr-gate-curtain" id="qrCurtain" role="dialog" aria-modal="true" aria-labelledby="gateTitle">
     <div class="qr-gate-wings" aria-hidden="true">
       <div class="qr-gate-wing left"></div>
@@ -965,8 +962,8 @@
       if (!isUnlocked || !isRevealed) wrapClasses.push("is-blurred");
 
       return `
-        <span class="seal fade-text reveal-title ${isUnlocked ? "shown" : ""}">${t.pageLabel(cardObj.page)} • ${isUnlocked ? d.badge : t.hiddenBadge}</span>
-        <h2 class="serif fade-text reveal-title ${isUnlocked ? "shown" : ""}">${isUnlocked ? d.name : t.hiddenTitle}</h2>
+        <span class="seal reveal-title ${isUnlocked ? "shown" : ""}">${t.pageLabel(cardObj.page)} • ${isUnlocked ? d.badge : t.hiddenBadge}</span>
+        <h2 class="serif reveal-title ${isUnlocked ? "shown" : ""}">${isUnlocked ? d.name : t.hiddenTitle}</h2>
 
         <div class="${wrapClasses.join(" ")}" id="cardStage-${cardObj.cardNum}">
           <div class="card-secret-content">
@@ -974,7 +971,7 @@
               <div class="card-3d-inner">
                 <div class="card-face card-front">
                   <div class="card-sub">${d.frontTag}</div>
-                  <div><div class="card-title serif fade-text">${d.name}</div><p style="color:#efe0c2;font-size:14px;">${d.frontDesc}</p></div>
+                  <div><div class="card-title serif">${d.name}</div><p style="color:#efe0c2;font-size:14px;">${d.frontDesc}</p></div>
                   <div style="font-size:12.5px;color:#e2c285;">${t.frontLabel}</div>
                 </div>
                 <div class="card-face card-back">
@@ -996,33 +993,47 @@
             <div class="drape-svg-wrap">
               <svg class="drape-panel left" viewBox="0 0 320 420" preserveAspectRatio="none">
                 <defs>
-                  <linearGradient id="velvetGrad" x1="0" y1="0" x2="1" y2="0">
+                  <linearGradient id="velvetGradL" x1="0" y1="0" x2="1" y2="0">
                     <stop offset="0%" stop-color="#5c110d" />
                     <stop offset="22%" stop-color="#b8241c" />
                     <stop offset="48%" stop-color="#751611" />
                     <stop offset="76%" stop-color="#c92a21" />
                     <stop offset="100%" stop-color="#4e0d0a" />
                   </linearGradient>
-                  <linearGradient id="goldTie" x1="0" y1="0" x2="1" y2="1">
+                  <linearGradient id="goldTieL" x1="0" y1="0" x2="1" y2="1">
                     <stop offset="0%" stop-color="#f7df94" />
                     <stop offset="50%" stop-color="#c9962c" />
                     <stop offset="100%" stop-color="#7d530e" />
                   </linearGradient>
                 </defs>
-                <path d="M0 0 H320 C275 110, 215 185, 145 225 C175 290, 192 355, 200 420 H0 Z" fill="url(#velvetGrad)" />
+                <path d="M0 0 H320 C275 110, 215 185, 145 225 C175 290, 192 355, 200 420 H0 Z" fill="url(#velvetGradL)" />
                 <path d="M65 0 C58 130, 50 270, 48 420" stroke="#3a0806" stroke-width="6" fill="none" opacity="0.45" />
                 <path d="M135 0 C122 125, 114 265, 116 420" stroke="#3a0806" stroke-width="7" fill="none" opacity="0.45" />
                 <path d="M215 0 C185 105, 155 185, 165 420" stroke="#ff7a6e" stroke-width="3" fill="none" opacity="0.22" />
-                <path d="M110 212 Q155 228 196 244" stroke="url(#goldTie)" stroke-width="14" stroke-linecap="round" fill="none" />
-                <ellipse cx="152" cy="228" rx="14" ry="8" transform="rotate(18 152 228)" fill="url(#goldTie)" />
+                <path d="M110 212 Q155 228 196 244" stroke="url(#goldTieL)" stroke-width="14" stroke-linecap="round" fill="none" />
+                <ellipse cx="152" cy="228" rx="14" ry="8" transform="rotate(18 152 228)" fill="url(#goldTieL)" />
               </svg>
               <svg class="drape-panel right" viewBox="0 0 320 420" preserveAspectRatio="none">
-                <path d="M0 0 H320 C275 110, 215 185, 145 225 C175 290, 192 355, 200 420 H0 Z" fill="url(#velvetGrad)" />
+                <defs>
+                  <linearGradient id="velvetGradR" x1="0" y1="0" x2="1" y2="0">
+                    <stop offset="0%" stop-color="#5c110d" />
+                    <stop offset="22%" stop-color="#b8241c" />
+                    <stop offset="48%" stop-color="#751611" />
+                    <stop offset="76%" stop-color="#c92a21" />
+                    <stop offset="100%" stop-color="#4e0d0a" />
+                  </linearGradient>
+                  <linearGradient id="goldTieR" x1="0" y1="0" x2="1" y2="1">
+                    <stop offset="0%" stop-color="#f7df94" />
+                    <stop offset="50%" stop-color="#c9962c" />
+                    <stop offset="100%" stop-color="#7d530e" />
+                  </linearGradient>
+                </defs>
+                <path d="M0 0 H320 C275 110, 215 185, 145 225 C175 290, 192 355, 200 420 H0 Z" fill="url(#velvetGradR)" />
                 <path d="M65 0 C58 130, 50 270, 48 420" stroke="#3a0806" stroke-width="6" fill="none" opacity="0.45" />
                 <path d="M135 0 C122 125, 114 265, 116 420" stroke="#3a0806" stroke-width="7" fill="none" opacity="0.45" />
                 <path d="M215 0 C185 105, 155 185, 165 420" stroke="#ff7a6e" stroke-width="3" fill="none" opacity="0.22" />
-                <path d="M110 212 Q155 228 196 244" stroke="url(#goldTie)" stroke-width="14" stroke-linecap="round" fill="none" />
-                <ellipse cx="152" cy="228" rx="14" ry="8" transform="rotate(18 152 228)" fill="url(#goldTie)" />
+                <path d="M110 212 Q155 228 196 244" stroke="url(#goldTieR)" stroke-width="14" stroke-linecap="round" fill="none" />
+                <ellipse cx="152" cy="228" rx="14" ry="8" transform="rotate(18 152 228)" fill="url(#goldTieR)" />
               </svg>
             </div>
           </div>
